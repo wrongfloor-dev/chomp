@@ -1,0 +1,15 @@
+{
+  "name": "chomp",
+  "version": "1.0.0",
+  "description": "Drop a sound: Chomp bites off the silence, or cuts a recording into separate sounds, all at the same loudness. Runs in the browser. No dependencies.",
+  "license": "MIT",
+  "author": "Wrong Floor (https://wrongfloor.studio)",
+  "homepage": "https://chomp.wrongfloor.studio/",
+  "repository": "github:wrongfloor-dev/chomp",
+  "private": true,
+  "scripts": {
+    "test": "node tests/check.mjs && node tests/audio.mjs && node tests/worker.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "serve": "node tests/serve.mjs"
+  }
+}

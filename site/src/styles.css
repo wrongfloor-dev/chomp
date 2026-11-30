@@ -1,0 +1,337 @@
+/* Chomp. Sister of Babble Engine: warm paper, ink outlines with a hard shadow, Bagel Fat One for the name and the
+   one heading, Figtree for everything you work with. Playful in the empty screen and the critter, calm where you
+   work (waveform, list). One accent, green, for the kept sound and the main action.
+   Contrast measured 2026-11-30 (WCAG formula):
+     light  ink/bg 15.66  muted/bg 6.88  on-acc/acc 6.49  acc/surface 6.49  focus/bg 4.36
+     dark   ink/bg 15.67  muted/bg 8.90  on-acc/acc 10.04 acc/surface 9.55  focus/bg 10.15
+   The bitten silence (--bitten) is faded on purpose (1.8:1): the edges and the times carry the information. */
+
+/* Self-hosted fonts (SIL OFL 1.1, licenses in /fonts). Figtree is a variable font, one file covers 400–800. */
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/figtree-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Figtree";font-style:normal;font-weight:400 800;font-display:swap;src:url(../fonts/figtree-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Bagel Fat One";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bagel-fat-one-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Bagel Fat One";font-style:normal;font-weight:400;font-display:swap;src:url(../fonts/bagel-fat-one-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+:root{
+  color-scheme:light;
+  --bg:#FBF3E4; --surface:#FFFFFF; --surface2:#F3E6CF; --line:#E3D3B8; --line2:#8C7B66;
+  --ink:#1F1A14; --muted:#5E5244; --shadow:#1F1A14;
+  --acc:#1D6B43; --on-acc:#FFFFFF; --bitten:#CDBFA8; --tint:#E3F1DF;
+  --body:#9BD15C; --body2:#7DB443; --horn:#F3E6CF; --cheek:#F4A49C; --mouth:#3A1F1A; --tongue:#E9787A; --tooth:#FFFFFF; --eye:#FFFFFF;
+  --focus:#2F6FD6; --danger:#B3261E;
+  --logo:"Bagel Fat One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --ui:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:12px; --b:2px; --lift:4px;
+  --kort:150ms; --midden:250ms; --uit:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --bg:#15130F; --surface:#201C16; --surface2:#2A241B; --line:#3A3226; --line2:#8F806C;
+  --ink:#F3EBDD; --muted:#BFB29E; --shadow:#000000;
+  --acc:#73D69C; --on-acc:#0F1A13; --bitten:#4D4538; --tint:#1B2D21;
+  --body:#8CC653; --body2:#6FA640; --horn:#D9CBB0; --mouth:#2A1512;
+  --focus:#9CC1FF; --danger:#FF8A80;
+}}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--ui)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a{color:inherit;text-underline-offset:.2em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-4rem;background:var(--surface);border:var(--b) solid var(--ink);border-radius:8px;padding:.5rem .8rem;z-index:20}
+.skip:focus{top:1rem}
+.defs{position:absolute;width:0;height:0}
+[hidden]{display:none!important}
+main{flex:1;width:100%;max-width:980px;margin:0 auto;padding:0 1.25rem 2rem}
+main:focus{outline:none}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+.logo{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none;font:400 1.75rem/1 var(--logo);letter-spacing:.01em}
+.logo .critter{width:42px;height:42px}
+
+/* ---------- critter ---------- */
+.critter{display:block;overflow:visible}
+.critter .c-body{fill:var(--body);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.critter .c-foot{fill:var(--body2);stroke:var(--ink);stroke-width:2.5}
+.critter .c-horn{fill:var(--horn);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.critter .c-eye{fill:var(--eye);stroke:var(--ink);stroke-width:2.5}
+.critter .c-pupil{fill:#1F1A14}
+.critter .c-shine{fill:#FFFFFF}
+.critter .c-cheek{fill:var(--cheek)}
+.critter .c-mouth{fill:var(--mouth);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.critter .c-tooth{fill:var(--tooth);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.critter .c-tongue{fill:var(--tongue)}
+.critter .jaw{transform-origin:32px 36px;transform-box:view-box;transition:transform var(--kort) var(--uit)}
+.critter.bite .jaw{animation:bite 420ms var(--uit)}
+.critter.open .jaw{transform:scaleY(1.25)}
+@keyframes bite{0%{transform:scaleY(1)}35%{transform:scaleY(.12)}60%{transform:scaleY(1.1)}80%{transform:scaleY(.3)}100%{transform:scaleY(1)}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.55rem 1.05rem;border:var(--b) solid var(--ink);border-radius:999px;
+  background:var(--surface);color:var(--ink);font:650 1rem/1.1 var(--ui);cursor:pointer;text-decoration:none;
+  transition:transform var(--kort) var(--uit),box-shadow var(--kort) var(--uit),background-color var(--kort) var(--uit)}
+.btn.primary{background:var(--acc);color:var(--on-acc);box-shadow:var(--lift) var(--lift) 0 var(--shadow)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.icon{min-width:44px;padding:.5rem}
+.btn:active{transform:scale(.97)}
+.btn.primary:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--shadow)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--surface2)}
+  .btn.primary:hover{background:var(--acc);transform:translate(-1px,-1px);box-shadow:calc(var(--lift) + 1px) calc(var(--lift) + 1px) 0 var(--shadow)}
+  .btn.ghost:hover{background:var(--surface2)}
+}
+.file-btn{position:relative}
+.file-btn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.file-btn:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+kbd{font:600 .72rem/1 var(--ui);padding:.2rem .35rem;border:1px solid currentColor;border-radius:5px;opacity:.75}
+.info-btn [aria-hidden]{display:inline-grid;place-items:center;width:1.4rem;height:1.4rem;border:var(--b) solid currentColor;border-radius:50%;font-size:.85rem;font-weight:800}
+
+/* ---------- empty ---------- */
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(.25rem,2vh,1.25rem) 0 1.5rem}
+/* the drop box: a dashed frame around the part you act on says "put it here" (a drop anywhere in the window works too) */
+.dropzone{display:flex;flex-direction:column;align-items:center;width:100%;max-width:42rem;
+  padding:clamp(1.75rem,5vw,2.75rem) clamp(1.25rem,5vw,3rem) clamp(1.5rem,4vw,2.25rem);border:3px dashed var(--line2);border-radius:20px;
+  background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.drop-or{margin:0 0 1.1rem;font-weight:650}
+.drop-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:.9rem 1rem}
+.critter.big{width:clamp(104px,18vw,140px);height:auto;margin-bottom:.75rem}
+h1{font:400 clamp(2rem,5.2vw,3.25rem)/1.05 var(--logo);margin:0 0 .9rem;max-width:16ch;text-wrap:balance;letter-spacing:.005em}
+.lead{max-width:34rem;margin:0 0 clamp(1.75rem,4vh,2.5rem);color:var(--muted);font-size:1.125rem;text-wrap:pretty}
+.empty .btn.primary{font-size:1.125rem;min-height:52px;padding:.7rem 1.6rem}
+.formats{margin:1rem 0 0;max-width:30rem;color:var(--muted);font-size:.9rem}
+.working{text-align:center;padding:4rem 0;color:var(--muted);font-weight:600}
+.working::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* ---------- result: one timeline with a panel on the right (concept H1) ---------- */
+.res-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem 1.5rem;padding:1rem 0 1.25rem}
+.pieces{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.piece{position:relative;background:var(--surface);border:var(--b) solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-width:0}
+.piece.playing{border-color:var(--acc)}
+@media (hover:hover) and (pointer:fine){.piece:hover{border-color:var(--ink)}}
+.piece .open{display:block;width:100%;padding:.75rem .75rem .5rem;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:var(--r) var(--r) 0 0}
+.piece .open:focus-visible{outline-offset:-3px}
+.piece .num{display:block;color:var(--muted);font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.piece .name{display:block;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.piece canvas{display:block;width:100%;height:64px;margin-top:.5rem}
+.piece .row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:0 .5rem .5rem .75rem}
+.piece .dur{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem}
+.piece .acts{display:flex}
+.piece .acts .btn{min-height:40px;min-width:40px;padding:.4rem}
+.piece .x{font-size:1.25rem;line-height:1}
+.pplay .ic-stop,.piece.playing .pplay .ic-play{display:none}
+.piece.playing .pplay .ic-stop{display:inline}
+
+/* ---------- Chomp Studio: its own screen over the whole window ---------- */
+body.in-studio>.skip,body.in-studio>.top,body.in-studio>main,body.in-studio>.foot{display:none}
+.studio-screen{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--bg)}
+.s-head{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;padding:.6rem clamp(.75rem,1.6vw,1.5rem);background:var(--surface);border-bottom:var(--b) solid var(--ink)}
+.s-logo{display:inline-flex;align-items:center;gap:.45rem;font:400 1.4rem/1 var(--logo)}
+.s-logo .critter{width:32px;height:32px}
+.s-logo em{font:750 .72rem/1 var(--ui);font-style:normal;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .5rem;border-radius:999px;background:var(--tint);color:var(--acc);border:var(--b) solid var(--acc)}
+.s-sep{width:2px;height:28px;background:var(--line);border-radius:1px}
+.s-file{flex:1;min-width:10rem;display:flex;align-items:baseline;gap:.6rem;overflow:hidden}
+.s-file h1{margin:0;max-width:none;font:750 1.05rem/1.3 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-file h1:focus{outline:none}
+.s-file p{margin:0;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.s-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.s-bar{padding:0 clamp(.75rem,1.6vw,1.5rem)}
+.s-bar .files{margin:.6rem 0}
+.s-bar .done{margin:.6rem 0}
+.keys{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;margin:0;padding:.6rem clamp(.75rem,1.6vw,1.5rem);color:var(--muted);font-size:.85rem}
+.keys>span{display:inline-flex;align-items:center;gap:.35rem}
+.keys kbd{margin:0}
+@media (hover:none){.keys{display:none}}
+.top-acts{display:flex;align-items:center;gap:.5rem}
+/* the way into the Studio: the same pill everywhere, with the round waveform badge */
+.btn.studio-btn{gap:.55rem;padding-left:.7rem;background:var(--surface);border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow);text-decoration:none;font-weight:700}
+.studio-btn .st-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--tint);border:var(--b) solid var(--acc);color:var(--acc)}
+.studio-btn .st-ic .i{width:18px;height:18px;stroke-width:2.6}
+.btn.studio-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+@media (hover:hover) and (pointer:fine){.btn.studio-btn:hover{background:var(--tint)}.btn.studio-btn:hover .st-ic{background:var(--acc);color:var(--on-acc)}}
+/* the empty Studio: everything in place, greyed out until a file is in */
+.is-empty .insp input:disabled:not([type=radio]),.is-empty .insp .seg,.is-empty .insp .namefield,.is-empty .insp .sec{opacity:.55}
+.is-empty .insp .sec{opacity:1}
+.is-empty .insp .sl,.is-empty .insp .sh,.is-empty .times span{color:var(--muted)}
+.is-empty .tl{cursor:default}
+.play-big:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.studio-btn .st-ic{flex:none}
+@media (max-width:560px){#studioLink{padding:.4rem}}
+.studio-screen .studio{flex:1;margin:0;border-left:0;border-right:0;border-radius:0;box-shadow:none}
+.res-title{min-width:0}
+.res-title h1{font:750 clamp(1.35rem,3vw,1.75rem)/1.2 var(--ui);margin:0;max-width:none;overflow-wrap:anywhere}
+.res-sub{margin:.2rem 0 0;color:var(--muted)}
+.res-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.done{margin:0 0 .75rem;color:var(--acc);font-weight:650;min-height:1.5em}
+.done:empty{display:none}
+.done.err{color:var(--danger)}
+.files{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
+.chip{min-height:36px;padding:.3rem .9rem;border:var(--b) solid var(--line);border-radius:999px;background:var(--surface);color:inherit;font:600 .9rem var(--ui);cursor:pointer;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--tint);color:var(--acc)}
+
+.studio{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,21vw,330px);background:var(--surface);border:var(--b) solid var(--ink);border-radius:var(--r);box-shadow:var(--lift) var(--lift) 0 var(--shadow);overflow:hidden}
+.stage{min-width:0;display:flex;flex-direction:column}
+.overview{display:block;width:100%;height:40px;border-bottom:var(--b) solid var(--ink);cursor:pointer;touch-action:none}
+.tl{display:block;width:100%;flex:1 1 auto;height:0;min-height:clamp(240px,52vh,560px);touch-action:none;user-select:none;-webkit-user-select:none;
+  --t-bg:var(--surface);--t-ruler:#FFFBF4;--t-line:var(--ink);--t-tick:#A8977F;--t-text:var(--muted);--t-grid:#F4ECDD;--t-centre:var(--line);
+  --t-clip:#F1F8EE;--t-clip-sel:#E3F1DF;--t-clip-line:#9CC5A8;--t-tab:#D7EBD2;--t-tab-sel:var(--acc);--t-tab-text:var(--acc);--t-tab-text-sel:var(--on-acc);
+  --t-wave:var(--acc);--t-dim:var(--bitten);--t-handle:var(--surface);--t-ink:var(--ink);--t-play:#D2462B;--t-fadefill:rgba(31,26,20,.07);--t-shade:rgba(251,243,228,.7)}
+.overview{--t-ruler:#FFFBF4;--t-clip-sel:#E3F1DF;--t-wave:var(--acc);--t-shade:rgba(251,243,228,.72);--t-ink:var(--ink)}
+@media (prefers-color-scheme:dark){
+  .tl{--t-ruler:#1B1813;--t-tick:#5E564B;--t-grid:#26211A;--t-clip:#18241B;--t-clip-sel:#1E3324;--t-clip-line:#3C6B4B;--t-tab:#22392A;--t-play:#FFD166;--t-fadefill:rgba(243,235,221,.08);--t-shade:rgba(21,19,15,.7)}
+  .overview{--t-ruler:#1B1813;--t-clip-sel:#1E3324;--t-shade:rgba(21,19,15,.72)}
+}
+.transport{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.6rem .9rem;border-top:var(--b) solid var(--ink)}
+.play-big{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:var(--b) solid var(--ink);background:var(--acc);color:var(--on-acc);box-shadow:3px 3px 0 var(--shadow);cursor:pointer}
+.play-big .i{width:18px;height:18px}
+.play-big .ic-stop,.play-big.on .ic-play{display:none}
+.play-big.on .ic-stop{display:inline}
+.play-big:not(.on) .i{margin-left:3px}
+.play-big:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--shadow)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.f{fill:currentColor;stroke:none}
+.btn.on,.btn[aria-pressed=true]{background:var(--tint);color:var(--acc)}
+.clock{font:700 1.25rem/1 var(--ui);font-variant-numeric:tabular-nums;padding:0 .5rem;min-width:6.2em}
+.t-right{margin-left:auto;display:flex;align-items:center;gap:.15rem}
+.vsep{width:2px;align-self:stretch;margin:.35rem .4rem;background:var(--line);border-radius:1px}
+.btn kbd{margin-left:.15rem}
+
+.insp{min-width:0;border-left:var(--b) solid var(--ink);background:var(--surface)}
+.ih{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.5rem .5rem .5rem 1.1rem;border-bottom:var(--b) solid var(--line)}
+.ih h2{margin:0;font:750 1rem/1.2 var(--ui)}
+.ih-nav{display:flex}
+.insp-empty{margin:0;padding:1.1rem;color:var(--muted)}
+.sec{margin:0;padding:.9rem 1.1rem;border:0;border-bottom:var(--b) solid var(--line);min-width:0}
+.sec:last-child{border-bottom:0}
+.sl,.sh{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin:0 0 .5rem;padding:0;font-weight:700;font-size:.9rem}
+legend.sh{width:100%;float:left}
+legend.sh+*{clear:both}
+.sh output{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.namefield{display:flex;align-items:center;height:44px;padding:0 .75rem;border:var(--b) solid var(--line);border-radius:10px;background:var(--bg)}
+.namefield:focus-within{border-color:var(--ink)}
+.namefield input{flex:1;min-width:0;align-self:stretch;border:0;background:none;color:inherit;font:650 1rem var(--ui);outline:none;padding:0}
+.namefield span{color:var(--muted)}
+.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin-top:.75rem}
+.times label{position:relative}
+.times label i{position:absolute;right:.5rem;bottom:0;line-height:36px;font-style:normal;color:var(--muted);pointer-events:none}
+.times label,.times div{display:grid;gap:.15rem;font-size:.8rem;font-weight:650;color:var(--muted)}
+.times input{-moz-appearance:textfield;appearance:textfield;width:100%;min-height:36px;padding:0 1.2rem 0 .4rem;border:var(--b) solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:650 .95rem var(--ui);font-variant-numeric:tabular-nums}
+.times input::-webkit-inner-spin-button,.times input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.times input:focus{border-color:var(--ink);outline:none}
+.times b{color:var(--ink);font-size:.95rem;line-height:36px;font-variant-numeric:tabular-nums}
+.sec input[type=range]{width:100%;min-height:24px;margin:0;accent-color:var(--acc)}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg)}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:36px;padding:0 .6rem;border-radius:999px;font-weight:650;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.seg input:checked+span{background:var(--ink);color:var(--bg)}
+.seg input:focus-visible+span{outline:3px solid var(--focus);outline-offset:2px}
+.btn.danger{color:var(--danger)}
+
+@media (max-width:1100px){
+  .studio{grid-template-columns:1fr}
+  .insp{border-left:0;border-top:var(--b) solid var(--ink)}
+}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:1.25rem;z-index:30;display:flex;align-items:center;gap:1rem;width:max-content;max-width:min(40rem,calc(100vw - 2rem));
+  padding:.6rem .6rem .6rem 1.4rem;background:var(--ink);color:var(--bg);border-radius:1.6rem;box-shadow:var(--lift) var(--lift) 0 var(--acc);
+  transform:translate(-50%,calc(100% + 2rem));opacity:0;pointer-events:none;transition:transform var(--midden) var(--uit),opacity var(--kort) var(--uit)}
+.toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.toast .btn{flex:none;white-space:nowrap;color:var(--bg);min-height:36px;padding:.35rem .9rem;text-decoration:underline;text-underline-offset:.2em}
+@media (hover:hover) and (pointer:fine){.toast .btn:hover{background:rgba(127,127,127,.25)}}
+.toast:not(.on) #toastMsg{visibility:hidden}
+#toastMsg{line-height:1.4;overflow-wrap:break-word;min-width:0;padding:.15rem 0}
+
+/* ---------- drop overlay ---------- */
+.drop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  border:4px dashed var(--acc);opacity:0;pointer-events:none;transition:opacity var(--kort) var(--uit)}
+.drop.on{opacity:1}
+.drop-in{text-align:center}
+.drop p{font:400 clamp(1.75rem,4vw,2.5rem)/1.1 var(--logo);margin:0}
+
+/* ---------- info ---------- */
+.info{max-width:min(34rem,calc(100vw - 2rem));padding:1.25rem 1.5rem;border:var(--b) solid var(--ink);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:var(--lift) var(--lift) 0 var(--shadow)}
+.info::backdrop{background:rgba(0,0,0,.25)}
+.info h2{font:400 1.5rem/1.1 var(--logo);margin:0 0 .75rem}
+.info ul{margin:0 0 1rem;padding-left:1.15rem}
+.info li{margin:.4rem 0}
+
+/* ---------- footer ---------- */
+.foot{width:100%;max-width:980px;margin:0 auto;padding:1.5rem 1.25rem 2rem;color:var(--muted);font-size:.9rem;text-align:center}
+.foot p{margin:.25rem 0}
+
+@media (max-width:560px){
+  #studioLink [data-str]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .res-head{align-items:stretch}
+  .res-actions{width:100%}
+  .res-actions .btn{flex:1 1 auto}
+  .info-btn .label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+
+/* less motion: no bite, no sliding; fades stay */
+@media (prefers-reduced-motion:reduce){
+  .critter.bite .jaw{animation:none}
+  .working::after{animation:none;content:"..."}
+  .btn,.btn:active,.btn.primary:active{transform:none}
+  .toast{transition:opacity var(--kort) linear;transform:translate(-50%,0)}
+}
+.err-line{margin:1rem 0 0;max-width:34rem;color:var(--danger);font-weight:650}
+.err-line:empty{display:none}
+#resTitle:focus{outline:none}
+@media (max-width:560px){.s-sep{display:none}.tl{min-height:clamp(200px,40vh,320px)}.clock{min-width:0;font-size:1.05rem}.t-right .btn kbd{display:none}}
+@media (hover:none){kbd{display:none}}
+/* touch screens: no dragging files in, so no frame and no "drag" line */
+@media (hover:none) and (pointer:coarse){.dropzone{border-color:transparent;background:none}.drop-or{display:none}}
+
+/* ---------- game-set extras: labels, options, menus, recording ---------- */
+.labels{display:flex;flex-wrap:wrap;gap:.3rem;margin:0}
+#clipLabels{margin:0 0 .75rem}
+.lab{display:inline-flex;align-items:center;min-height:22px;padding:0 .5rem;border-radius:999px;font-size:.75rem;font-weight:700;border:1px solid var(--ink);background:var(--bg);color:var(--ink);white-space:nowrap}
+.lab-best{background:var(--ink);color:var(--bg)}
+.lab-clipped,.lab-cutoff{border-color:var(--danger,#b3261e);color:var(--danger,#b3261e)}
+.piece .labels{grid-column:1/-1}
+.check{display:flex;gap:.6rem;align-items:flex-start;padding:.35rem 0;cursor:pointer}
+.check input{margin:0;width:24px;height:24px;flex:none;accent-color:var(--ink)}
+.check b{display:block;font-weight:650;font-size:.9rem}
+.check small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+.opts .check:first-of-type{clear:both}
+.menu{max-width:min(26rem,calc(100vw - 2rem));padding:1rem 1.25rem;border:var(--b) solid var(--ink);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:var(--lift) var(--lift) 0 var(--shadow)}
+.menu h2{font:400 1.25rem/1.1 var(--logo);margin:0 0 .6rem}
+.menu .btn{width:100%;justify-content:center;margin-top:.6rem}
+.menu-hint{margin:.35rem 0 0;color:var(--muted);font-size:.8rem;line-height:1.4}
+.menu-acts{display:flex;gap:.5rem}
+.menu-acts .btn{width:auto;flex:1}
+.lines{width:min(32rem,calc(100vw - 2rem))}
+.lines textarea{width:100%;box-sizing:border-box;margin-top:.6rem;padding:.6rem;border:var(--b) solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:.9rem;resize:vertical}
+#gameBtn{gap:.4rem}
+#gameBtn.on{background:var(--ink);color:var(--bg)}
+#recBtn.rec-on{background:var(--danger,#b3261e);border-color:var(--danger,#b3261e);color:#fff}
+.s-actions{flex-wrap:wrap}
+@media (max-width:1439px){#linesBtn .lbl,#recBtn:not(.rec-on) .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* the panel never makes the Studio taller than the timeline: it scrolls on its own */
+@media (min-width:1101px){.studio-screen .insp{height:0;min-height:100%;overflow-y:auto}}
+/* the kind of sound: effects, voice, ambience */
+.kindrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:.6rem 0 0}
+.insp .kindrow{margin:0 0 .6rem}
+.kindsel{display:flex;align-items:center;gap:.5rem;font-weight:650;font-size:.85rem}
+.kindrow select,.kindcustom input{min-height:36px;padding:0 .6rem;border:var(--b) solid var(--ink);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-weight:650;font-size:.85rem}
+.kindcustom{display:flex;align-items:center;gap:.35rem;font-weight:650;font-size:.85rem}
+.kindcustom[hidden]{display:none}
+.kindcustom input{width:5.5rem;border-radius:8px}
+.insp .kindsel{flex-wrap:wrap}
+.toast .toast-x{min-width:36px;min-height:36px;padding:.35rem;text-decoration:none}
+.toast #toastBtn+.toast-x{margin-left:-.6rem}
+#toastMsg b{font-weight:800}
+/* privacy page */
+.legal{max-width:42rem;margin:0 auto;padding:1rem 1.25rem 2rem}
+.legal h1{font-size:2rem;margin:.5rem 0}
+.legal h2{font-size:1.2rem;margin:1.75rem 0 .5rem}
+.legal li{margin:.35rem 0}
+.legal p,.legal li{line-height:1.55}
+.legal section{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line)}
+.legal .btn{margin-top:1.5rem}
+.legal .updated{color:var(--muted);font-size:.9rem;margin-top:2rem}

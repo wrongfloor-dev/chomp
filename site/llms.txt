@@ -1,0 +1,18 @@
+# Chomp
+
+> Chomp trims the silence off a sound, or cuts a recording with pauses into separate sounds, and saves them as WAV files at the same loudness. It runs in the browser, is free and open source (MIT), and is made by Wrong Floor.
+
+Chomp is for game developers who record or collect sound effects and want them ready for a game engine. You drop one or more audio files on the page. Chomp decides by itself:
+
+- One sound: the silence before and after is cut off. You can move the two edges to trim further.
+- A recording with pauses longer than 0.3 seconds: it is cut into separate sounds. You can remove a sound or trim each one.
+- Several files dropped at once: each file becomes one trimmed sound.
+
+Every sound gets a 5 ms fade-in and a 10 ms fade-out and is set to a loudness for its sound type: effects -20 LUFS (loudest 400 ms), voice -16 LUFS, music -20 LUFS, ambience -24 LUFS (ITU-R BS.1770), or a custom target from -40 to -6 LUFS, with sample peaks at or below -1 dBFS. Output is 16-bit PCM WAV with the sample rate and channels of the source: one WAV, or a zip with numbered WAVs (name_01.wav, name_02.wav, ...). There are no settings, no accounts and no uploads: the files are read and processed in the browser tab.
+
+## Links
+
+- [Chomp](https://chomp.wrongfloor.studio/): the tool
+- [Source code on GitHub](https://github.com/wrongfloor-dev/chomp): plain HTML and JavaScript, no dependencies
+- [Babble Engine](https://babble.wrongfloor.studio/): gibberish voices for game characters, by the same maker
+- [Wrong Floor](https://wrongfloor.studio/)

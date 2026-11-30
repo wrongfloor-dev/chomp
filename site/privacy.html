@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy: trim audio in your browser, no uploads · Chomp</title>
+<meta name="description" content="Chomp trims and splits your sound files in your browser and never uploads them. No cookies, no accounts. Each download sends one anonymous count.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://chomp.wrongfloor.studio/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><img class="critter" src="/favicon.svg" alt="" width="42" height="42"><span>Chomp</span></a>
+</header>
+<main id="main" class="legal">
+  <h1>Privacy</h1>
+  <p class="lead">No cookies, no accounts, no tracking. Your sounds stay in your browser.</p>
+
+  <h2>What stays on your device</h2>
+  <ul>
+    <li>The sound files you open are read and cut in your browser. They are never uploaded.</li>
+    <li>What you record with your microphone is kept only in memory. It is gone when you close or reload the page, and it is never saved or uploaded.</li>
+    <li>Your cuts, names and options for the last 30 files are kept in your browser (localStorage), so a file opens the way you left it. Chomp recognises a file by its name, length and a checksum of its sound.</li>
+    <li>Your sound type and settings are kept in your browser (localStorage). In Chrome and Edge, the folder you choose for Save into a folder is kept in your browser as well (IndexedDB).</li>
+  </ul>
+  <p>To remove all of it, clear the site data for chomp.wrongfloor.studio in your browser.</p>
+
+  <h2>The download count</h2>
+  <p>Each download sends Chomp one line, such as <code>zip fx 6</code>: how you saved it (WAV, zip, audio sprite or folder), the sound type and the number of sounds. It holds no file names, no sound and no cookie. Chomp stores the line as a count in Cloudflare Workers Analytics Engine, which keeps it for three months. Chomp does not store your IP address. Like every request to this site, the line passes through Cloudflare (see Hosting). We use the count to see whether game makers use Chomp.</p>
+
+  <h2>Hosting</h2>
+  <p>The site is hosted by Cloudflare. To deliver and protect the site, Cloudflare processes your IP address and basic request data. Cloudflare acts as our processor under its Data Processing Addendum; data may be processed outside the EU under the EU-US Data Privacy Framework and standard contractual clauses. See <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's privacy policy</a>. The site loads nothing from other services.</p>
+
+  <h2>Who is responsible, and on what basis</h2>
+  <p>Chomp is made by Wrong Floor, in the Netherlands. We rely on our legitimate interest in running, securing and improving a free tool (GDPR art. 6(1)(f)). You can ask us about, or object to, any processing via the address below, and you can complain to your data protection authority (in the Netherlands: the Autoriteit Persoonsgegevens).</p>
+
+  <h2>Questions</h2>
+  <p>Mail <a href="mailto:hello@wrongfloor.studio">hello@wrongfloor.studio</a>.</p>
+
+  <section lang="nl" aria-labelledby="nlTitle">
+    <h2 id="nlTitle">Nederlands</h2>
+    <p>Geen cookies, geen accounts, geen volgsoftware. Je geluidsbestanden en opnames worden in je browser bewerkt en nooit geüpload; een opname is weg zodra je de pagina sluit. Je knippen, namen en instellingen van de laatste 30 bestanden blijven in je browser, net als de map die je kiest (Chrome en Edge). Wissen: verwijder de sitegegevens van chomp.wrongfloor.studio. Elke download stuurt Chomp één regel, zoals <code>zip fx 6</code>: hoe je opsloeg, de soort geluid en het aantal geluiden, zonder bestandsnamen. Cloudflare bewaart die telling drie maanden; Chomp bewaart je IP-adres niet. We gebruiken de telling om te zien of gamemakers Chomp gebruiken. De site wordt gehost door Cloudflare, dat je IP-adres en basisgegevens van verzoeken verwerkt om de site te leveren en te beschermen, als verwerker. Chomp is van Wrong Floor in Nederland; de grondslag is ons gerechtvaardigd belang (AVG art. 6 lid 1 f). Je kunt bezwaar maken via het adres hieronder en klagen bij de Autoriteit Persoonsgegevens. Vragen: <a href="mailto:hello@wrongfloor.studio">hello@wrongfloor.studio</a>.</p>
+  </section>
+
+  <p class="updated">Last updated: 30 November 2026</p>
+  <p><a class="btn primary" href="/">Go to Chomp</a></p>
+</main>
+<footer class="foot">
+  <p>Free and open source (MIT). <a href="https://github.com/wrongfloor-dev/chomp">Source on GitHub</a> · <a href="https://wrongfloor.itch.io/chomp">itch.io</a> · <a href="https://wrongfloor.studio">by Wrong Floor</a> · <a href="/privacy" aria-current="page">Privacy</a></p>
+</footer>
+</body>
+</html>
