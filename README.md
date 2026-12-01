@@ -35,9 +35,9 @@ You recorded ten footsteps in one take. Now you need ten files, without the sile
 
 ## 🎛️ Chomp Studio
 
-When Chomp's cut is not quite what you want, open the Studio: every sound is a block on one timeline, with the selected sound in a panel on the right. It also opens without a file (Studio in the top bar), and a file you drop there starts as one untrimmed sound. Drop more files to add them, or drop one on Layers to stack it.
+When Chomp's cut is not quite what you want, open the Studio: Media on the left, the timeline in the middle, settings on the right, tracks below. It also opens without a file (Studio in the top bar). Import a file or drop it anywhere in the Studio to add it to Media; drop it on the tracks to place it there too.
 
-<p align="center"><img src="docs/art/studio.png" alt="Chomp Studio with coin pickup.wav: an overview bar and a timeline with six green blocks, the third one selected with round fade handles. On the right a panel with the name, start, end, fades, loudness and options. Below the timeline: Play, Loop, Play as in game, Split, Join and zoom, then the empty Layers section and a row of keyboard shortcuts." width="100%"></p>
+<p align="center"><img src="docs/art/studio.png" alt="Chomp Studio with coin pickup.wav: Media on the left lists six sounds, 01 to 06. In the middle a timeline with six green blocks, the third one selected with round fade handles. On the right the name, start, end and fades. Below, Layers with two tracks: coin pickup_01 on track 1 and coin pickup_03 on track 2, a little later and at −6 dB." width="100%"></p>
 
 - 🧱 **Drag** a block's edges to trim it, the block itself to move it, its round handles to fade it. Drag across an empty part to add a sound
 - ✂️ **Split** at the playhead (S), **join** with the next sound (J), **remove** (Delete), **undo** (Ctrl+Z)
@@ -45,11 +45,11 @@ When Chomp's cut is not quite what you want, open the Studio: every sound is a b
 - 🔁 **Make it loop**: crossfades the end into the start and writes loop points into the WAV
 - 🧹 **Remove low rumble**: turns down what is below 80 Hz, such as handling noise and traffic
 - 📜 **Name from script**: paste your lines, one per sound, and each line becomes a file name. The zip gets a `lines.csv` with the full text
-- 🥞 **Layers**: put sounds on top of each other and download them as one WAV. Drag a layer to move it in time and set its volume
+- 🥞 **Layers**: put sounds on tracks and download them as one WAV. On one track they play one after another, on different tracks at the same time. Press D to repeat a sound right after itself
 - 🎤 **Record**: make the sound a few times with a pause in between, stop, and every take is a block. Nothing leaves your computer
-- ⌨️ **Space** plays from the playhead, also while you are on a slider
+- ⌨️ **Space** plays from the playhead, also while you are on a slider. It plays the timeline or the tracks, whichever you clicked last
 
-<p align="center"><img src="docs/art/layers.png" alt="Layers under the Studio timeline: three coin sounds stacked into one, 0.445 s long. Each row shows its wave on a shared time axis, a start in milliseconds (0, 60, 140) and a volume (0, −4, −9 dB). Buttons: Add selected sound, Add files, Play layers and Download layered WAV." width="100%"></p>
+<p align="center"><img src="docs/art/layers.png" alt="Layers: two tracks on a shared time axis, 0.365 s in total. Track 1 holds coin pickup_01 at 0 dB, track 2 holds coin pickup_03 from 0.06 s at −6 dB. Buttons: zoom, Duplicate, Remove, Play all tracks and Download tracks as one WAV." width="100%"></p>
 
 ## 🎮 In your engine
 

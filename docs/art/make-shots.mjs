@@ -47,17 +47,18 @@ try {
   await js('document.querySelector("#toast").classList.remove("on"); document.activeElement && document.activeElement.blur()'); await wait(400);
   await shot('trim.png', 1280, 720);
   await js('document.querySelector("#toStudio").click()'); await until('!document.querySelector("#studio").hidden');
-  await js('document.querySelector("#nextBtn").click(); document.querySelector("#nextBtn").click(); document.activeElement && document.activeElement.blur()');
-  await js('document.querySelector("#toast").classList.remove("on")'); await wait(500);
+  // tracks: coin 1 and coin 3 one after another on track 1, then coin 3 moved to a new track 60 ms in, softer
+  const mouse = (type, x, y) => P('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+  await js('document.querySelectorAll("#layBin .bin-add")[0].click(); document.querySelectorAll("#layBin .bin-add")[2].click()'); await wait(200);
+  { const g = await js(`(() => { const r = document.querySelector("#layCv").getBoundingClientRect(), L = [...document.querySelectorAll("#layBin .bin-len")].map(e => parseFloat(e.textContent));
+      const tot = L[0] + L[2], X = s => r.left + s / (tot * 1.15) * r.width; return { x0: X(L[0] + L[2] / 2), x1: X(0.06 + L[2] / 2), y0: r.top + 22 + 32, y1: r.top + 22 + 64 + 32 } })()`);
+    await mouse('mousePressed', g.x0, g.y0); for (let k = 1; k <= 8; k++) await mouse('mouseMoved', g.x0 + (g.x1 - g.x0) * k / 8, g.y0 + (g.y1 - g.y0) * k / 8); await mouse('mouseReleased', g.x1, g.y1) }
+  await js(`(() => { const r = document.querySelectorAll("#layHeads input[type=range]")[1]; r.value = -6; r.dispatchEvent(new Event("input", { bubbles: true }));
+    document.querySelectorAll("#layBin .bin-item")[2].click();
+    document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.querySelector("#sDone").textContent = "";
+    document.querySelector("#toast").classList.remove("on"); document.activeElement && document.activeElement.blur() })()`);
+  await wait(500);
   await shot('studio.png', 1280, 760);
-  // Layers: three coins stacked, the later ones a bit later and softer
-  await js(`(() => { const set = (sel, i, v, ev) => { const r = document.querySelectorAll(sel)[i]; r.value = v; r.dispatchEvent(new Event(ev, { bubbles: true })) };
-    const pick = i => { while (+document.querySelector("#clipPos").textContent.match(/\\d+/)[0] > i + 1) document.querySelector("#prevBtn").click(); while (+document.querySelector("#clipPos").textContent.match(/\\d+/)[0] < i + 1) document.querySelector("#nextBtn").click(); document.querySelector("#layAdd").click() };
-    pick(0); pick(2); pick(4);
-    set(".lay-at input", 1, 60, "change"); set(".lay-at input", 2, 140, "change");
-    set(".lay-vol input", 1, -4, "input"); set(".lay-vol input", 2, -9, "input");
-    document.querySelector("#sDone").textContent = ""; document.querySelector("#toast").classList.remove("on"); document.activeElement && document.activeElement.blur() })()`);
-  await wait(400);
   { const r = await js('(() => { const b = document.querySelector("#layers").getBoundingClientRect(); return { y: b.top + scrollY, h: b.height } })()');
     const { data } = await P('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: r.y, width: 1280, height: Math.ceil(r.h), scale: 1 } });
     fs.writeFileSync(path.join(OUT, 'layers.png'), Buffer.from(data, 'base64')); console.log('layers.png') }
