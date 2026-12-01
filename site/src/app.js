@@ -68,7 +68,7 @@
   // S.files: decoded files. S.clips: every sound, in timeline order: {f, fi, start, end, fadeIn, fadeOut, level, name}
   // (samples; fades in ms; level true = match the loudness; name null = automatic). S.cur: the file on the timeline,
   // S.sel: the selected sound or null, S.view: the visible part [a, b] in samples, S.play: the playhead in samples.
-  let S = null, busy = false;
+  let S = null, busy = false, Layers = null;
   const fmtLen = s => s.toFixed(3) + ' s';
   const fmtClock = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(3).padStart(6, '0');
   const newClip = (f, fi, a, b) => ({ f, fi, start: a, end: b, fadeIn: C.FADE_IN_MS, fadeOut: C.FADE_OUT_MS, level: true, name: null, loop: false, rumble: false, line: null });
@@ -92,8 +92,8 @@
     $('levelMatchL').textContent = t('levelMatch', { lufs: minus(targetOf()) });
   }
   const saveKind = () => { try { localStorage.setItem('chomp:kind', kind); localStorage.setItem('chomp:lufs', String(customLufs)) } catch (e) { /* no storage */ } };
-  document.querySelectorAll('[data-kind-group] select').forEach(sel => sel.addEventListener('change', () => { kind = sel.value; saveKind(); stop(); kindUi(); if (S) render() }));
-  document.querySelectorAll('[data-kind-group] input').forEach(num => num.addEventListener('change', () => { customLufs = C.clampLufs(num.value); num.value = customLufs; saveKind(); stop(); kindUi(); if (S) render() }));
+  document.querySelectorAll('[data-kind-group] select').forEach(sel => sel.addEventListener('change', () => { kind = sel.value; saveKind(); stop(); kindUi(); if (S) render(); if (Layers) Layers.render() }));
+  document.querySelectorAll('[data-kind-group] input').forEach(num => num.addEventListener('change', () => { customLufs = C.clampLufs(num.value); num.value = customLufs; saveKind(); stop(); kindUi(); if (S) render(); if (Layers) Layers.render() }));
   const loopTail = c => Math.min(Math.round(c.f.sr * C.LOOP_XF_MS / 1000), (c.end - c.start) >> 2);
   const pieceOf = c => C.makePiece(c.f.chs, c.f.sr, c.start, c.end, optOf(c));
   const wavOf = c => C.encodeWav(pieceOf(c).chs, c.f.sr, { loop: c.loop });
@@ -265,6 +265,7 @@
   // ---------- rendering ----------
   function render() {
     const has = !!S;
+    if (Layers) Layers.playUi();
     // without a file the Studio shows itself anyway: an empty timeline, the controls greyed out
     $('studio').classList.toggle('is-empty', !has);
     $('sChooseL').textContent = has ? t('chooseAnother') : t('choose');
@@ -433,10 +434,22 @@
   }
   function uiPlay() {
     document.querySelectorAll('#pieces .piece').forEach((li, i) => li.classList.toggle('playing', !!cur && cur.c === S.clips[i]));
-    const on = !!cur, b = $('playBtn');
+    const on = !!cur && !cur.mix, b = $('playBtn');
+    if (Layers) Layers.playUi();
     $('gameBtn').setAttribute('aria-pressed', String(!!game)); $('gameBtn').classList.toggle('on', !!game);
     b.classList.toggle('on', on); $('playLabel').textContent = on ? t('stop') : t('play');
     if (S) { $('loopBtn').setAttribute('aria-pressed', String(S.loop)); $('loopBtn').classList.toggle('on', S.loop) }
+  }
+  // the layered sound (layers.js): plays once, the playhead stays where it is
+  function playChs(chs, sr) {
+    stop();
+    if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A() }
+    if (ac.state === 'suspended') ac.resume();
+    const buf = ac.createBuffer(chs.length, chs[0].length, sr); chs.forEach((ch, k) => buf.copyToChannel(ch, k));
+    const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination);
+    s.onended = () => { if (cur && cur.src === s) { cur = null; uiPlay() } };
+    const at = S ? S.play : 0; s.start(); cur = { src: s, c: null, mix: true, t0: ac.currentTime, off: 0, from: at, n: 0, sr, pos: at };
+    uiPlay();
   }
   $('playBtn').addEventListener('click', () => cur ? stop() : play());
   $('gameBtn').addEventListener('click', () => game ? stop() : gamePlay());
@@ -521,6 +534,13 @@
     get busy() { return busy },
     get game() { return game },
     C, $, t, autoNames, fmtLen, minus, labelsAll, labelEls, pushHist, stop, render, kindUi, select, beginEdit, commit, removeClip, fileClips, note, newClip, sortClips, curFile, fmtClock, inStudio, sizeCanvas, peaks, gainAt, loopTail, closeStudio, undo, play, gamePlay, load,
+  });
+  Layers = window.ChompLayers({
+    get kind() { return kind },
+    get lufs() { return customLufs },
+    get S() { return S },
+    get cur() { return cur },
+    C, $, t, stop, note, fmtLen, minus, autoNames, sizeCanvas, decode, whyText, save, count, playChs,
   });
   function drawEmpty(...a) { return Studio.drawEmpty(...a) }
   function renderInsp(...a) { return Studio.renderInsp(...a) }

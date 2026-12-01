@@ -70,7 +70,7 @@ for (const f of code) {
 // ---------- strings: one source, every key used ----------
 const strSrc = read(path.join(SITE, 'src/strings.js'));
 const STR = vm.runInNewContext(strSrc + ';STR');
-const app = read(path.join(SITE, 'src/app.js')) + read(path.join(SITE, 'src/studio.js')), index = read(path.join(SITE, 'index.html'));
+const app = read(path.join(SITE, 'src/app.js')) + read(path.join(SITE, 'src/studio.js')) + read(path.join(SITE, 'src/layers.js')), index = read(path.join(SITE, 'index.html'));
 for (const k of Object.keys(STR)) if (!new RegExp(`['"]${k}['"]|data-str="${k}"|STR\\.${k}\\b`).test(app + index)) fail('strings', `STR.${k} is never used`);
 for (const m of app.matchAll(/\bt\('(\w+)'/g)) if (!(m[1] in STR)) fail('strings', `t('${m[1]}') has no STR entry`);
 for (const m of index.matchAll(/data-str="(\w+)"/g)) if (!(m[1] in STR)) fail('strings', `data-str="${m[1]}" has no STR entry`);

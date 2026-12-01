@@ -195,5 +195,23 @@ check('names: unsafe characters out', C.baseName('a/b:c?.mp3') === 'abc', C.base
   check('line names', C.lineName('Hey, you there!') === 'hey_you_there' && C.lineName('Café crème') === 'cafe_creme' && C.lineName('!!!') === 'line');
 }
 
+// ---------- layers: sounds on top of each other ----------
+{
+  const sine = (n, f, a) => Float32Array.from({ length: n }, (_, i) => a * Math.sin(2 * Math.PI * f * i / sr));
+  const hitA = C.makePiece([sine(ms(300), 200, 0.5)], sr, 0, ms(300), { kind: 'fx', fadeIn: 5, fadeOut: 10, level: true });
+  const hitB = C.makePiece([sine(ms(200), 900, 0.1), sine(ms(200), 900, 0.1)], sr, 0, ms(200), { kind: 'fx', fadeIn: 5, fadeOut: 10, level: true });
+  const m = C.mixLayers([{ chs: hitA.chs, sr, at: 0, db: 0 }, { chs: hitB.chs, sr, at: 0.25, db: -6 }], sr, { kind: 'fx' });
+  check('layers: as long as the latest end', m.chs[0].length === ms(250) + ms(200), m.chs[0].length);
+  check('layers: stereo when one layer is stereo', m.chs.length === 2);
+  const lv = C.levelOf(m.chs, sr, 'fx'), pk = C.peakOf(m.chs);
+  check('layers: the sum gets the loudness of the type, peak at or below -1 dBFS', (Math.abs(lv - C.KINDS.fx.lufs) < 0.1 || pk > C.PEAK - 1e-3) && pk <= C.PEAK + 1e-6, `${lv.toFixed(2)} LUFS, peak ${db(pk).toFixed(2)}`);
+  // a layer at 44.1 kHz in a 48 kHz mix keeps its length in time
+  const r = C.resample(new Float32Array(44100), 44100, 48000);
+  check('layers: resampling keeps the duration', r.length === 48000, r.length);
+  const m2 = C.mixLayers([{ chs: [sine(ms(500), 300, 0.4)], sr, at: 0, db: 0 }, { chs: [new Float32Array(22050).fill(0.1)], sr: 44100, at: 0, db: 0 }], sr, { kind: 'fx' });
+  check('layers: mixed sample rates come out at the first rate', m2.chs[0].length === ms(500), m2.chs[0].length);
+  check('layers: nothing to mix gives nothing', C.mixLayers([], sr, { kind: 'fx' }) === null);
+}
+
 console.log(problems ? `\n${problems} failed` : '\nall audio tests passed');
 process.exit(problems ? 1 : 0);

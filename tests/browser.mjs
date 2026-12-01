@@ -355,6 +355,36 @@ try {
   await js('document.querySelectorAll(".chip")[1].click()');
   check('multi: the chip shows the other file', await js('document.querySelectorAll(".chip")[1].getAttribute("aria-pressed") === "true"'));
 
+  // ---------- layers: stack sounds into one bigger sound ----------
+  check('layers: empty, with only adding possible', await js(`!${q('#layEmpty')}.hidden && ${q('#layPlay')}.disabled && ${q('#layDownload')}.disabled && !${q('#layAdd')}.disabled`));
+  await js(`${q('#layAdd')}.click()`);
+  check('layers: the selected sound becomes a layer', await until(`document.querySelectorAll("#layList .lay").length === 1 && ${q('#layEmpty')}.hidden && ${q('.lay-name')}.textContent === "footsteps"`));
+  await setFiles('#layFiles', [doorFile]);
+  check('layers: an added file becomes a layer', await until(`document.querySelectorAll("#layList .lay").length === 2 && document.querySelectorAll(".lay-name")[1].textContent === "door creak"`));
+  await js(`(() => { const r = document.querySelectorAll(".lay-at input")[1]; r.value = 252; r.dispatchEvent(new Event("change", { bubbles: true })) })()`);
+  check('layers: start snaps to 5 ms', await js('+document.querySelectorAll(".lay-at input")[1].value === 250'));
+  await js(`(() => { const r = document.querySelectorAll(".lay-vol input")[1]; r.value = -6; r.dispatchEvent(new Event("input", { bubbles: true })) })()`);
+  { const r = await js('(() => { const b = document.querySelectorAll(".lay-wave")[1].getBoundingClientRect(); return { x: b.left + b.width * 0.3, y: b.top + b.height / 2, w: b.width } })()');
+    const m = (type, x, buttons) => P('Input.dispatchMouseEvent', { type, x, y: r.y, button: 'left', buttons, clickCount: 1 });
+    await m('mousePressed', r.x, 1); await m('mouseMoved', r.x + 40, 1); await m('mouseMoved', r.x + 80, 1); await m('mouseReleased', r.x + 80, 0);
+    const at = await js('+document.querySelectorAll(".lay-at input")[1].value');
+    check('layers: dragging a wave moves its start', at > 250 && at % 5 === 0, String(at));
+    await js(`(() => { const r = document.querySelectorAll(".lay-at input")[1]; r.value = 250; r.dispatchEvent(new Event("change", { bubbles: true })) })()`) }
+  check('layers: volume shows in dB',await js('document.querySelectorAll(".lay-vol output")[1].textContent === "−6 dB"'));
+  await js(`${q('#layPlay')}.click()`);
+  check('layers: plays, the button says Stop', await until(`${q('#layPlay')}.classList.contains("on") && ${q('#layPlayL')}.textContent === "Stop" && !${q('#playBtn')}.classList.contains("on")`));
+  await js(`${q('#layPlay')}.click()`);
+  await shot('10a-layers-1280');
+  const subLen = await js(`parseFloat(${q('#laySub')}.textContent.split(", ")[1])`);
+  await js(`${q('#layDownload')}.click()`);
+  { const f = await lastDownload('_layered.wav'), w = f && C.readWav(new Uint8Array(fs.readFileSync(f)));
+    check('layers: one WAV, stereo at the first layer\'s rate, as long as shown', !!w && path.basename(f) === 'footsteps_layered.wav' && w.sr === 48000 && w.chs.length === 2 && Math.abs(w.chs[0].length / w.sr - subLen) < 0.002, f + ' ' + (w && [w.sr, w.chs.length, w.chs[0].length / w.sr, subLen]));
+    check('layers: peak at or below -1 dBFS', !!w && C.peakOf(w.chs) <= C.PEAK + 1e-3);
+    if (f) fs.unlinkSync(f) }
+  check('layers: counted', counted.some(d => d.blobs[0] === 'layers' && d.doubles[0] === 2), JSON.stringify(counted.slice(-2)));
+  await js(`document.querySelectorAll("#layList .x")[0].click()`);
+  check('layers: remove one', await until('document.querySelectorAll("#layList .lay").length === 1'));
+
   // ---------- dropping a file while in the Studio: it stays in the Studio ----------
   await js(`(() => { const C = window.ChompCore, sr = 44100, x = new Float32Array(sr * 2); for (let i = sr * 0.5; i < sr; i++) x[i] = 0.4 * Math.sin(i / 6);
     const f = new File([C.encodeWav([x], sr)], 'dropped beep.wav', { type: 'audio/wav' }), dt = new DataTransfer(); dt.items.add(f);
@@ -365,6 +395,7 @@ try {
     const f = new File([C.encodeWav([x], sr)], 'dropped beep.wav', { type: 'audio/wav' }), dt = new DataTransfer(); dt.items.add(f);
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
   check('drop: loads in the Studio', await until(`${q('#sTitle')}.textContent === "dropped beep.wav" && !document.querySelector("#drop").classList.contains("on")`) && await studioOpen());
+  check('layers: stay when another file opens', await js('document.querySelectorAll("#layList .lay").length === 1'));
 
   // ---------- 1024: the panel moves under the timeline ----------
   await size(1024, 768); await wait(300);
@@ -407,12 +438,14 @@ try {
   await js(`${q('#toStudio')}.click()`); await wait(300);
   check('360: no horizontal scroll (studio)', await js('document.documentElement.scrollWidth <= 360'), String(await js('document.documentElement.scrollWidth')));
   await shot('8-studio-360');
+  await js(`${q('#layers')}.scrollIntoView()`); await wait(200); await shot('8b-layers-360'); await js('scrollTo(0, 0)');
   const small = await js('[...document.querySelectorAll("button, label.btn, .seg span, input")].filter(b => b.offsetParent && b.type !== "file" && b.type !== "radio").filter(b => { const r = b.getBoundingClientRect(); return r.width < 24 || r.height < 24 }).map(b => b.id || b.className || b.tagName).join(" ")');
   check('360: targets at least 24 px', !small, small);
 
   // ---------- dark ----------
   await P('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'dark' }] }); await size(1440); await wait(400);
   await shot('9-studio-dark-1440');
+  await js(`${q('#layers')}.scrollIntoView()`); await wait(200); await shot('9a-layers-dark-1440'); await js('scrollTo(0, 0)');
   await js(`${q('#sBack')}.click()`); await wait(300);
   await shot('9b-list-dark-1440');
 

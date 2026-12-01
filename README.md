@@ -45,6 +45,7 @@ When Chomp's cut is not quite what you want, open the Studio: every sound is a b
 - 🔁 **Make it loop**: crossfades the end into the start and writes loop points into the WAV
 - 🧹 **Remove low rumble**: turns down what is below 80 Hz, such as handling noise and traffic
 - 📜 **Name from script**: paste your lines, one per sound, and each line becomes a file name. The zip gets a `lines.csv` with the full text
+- 🥞 **Layers**: stack sounds into one bigger sound, such as a hit, some debris and a low boom. Add the selected sound or other files, drag each layer to time it and set its volume. Download gives one WAV at the loudness of your sound type
 - 🎤 **Record**: make the sound a few times with a pause in between, stop, and every take is a block. Nothing leaves your computer
 - ⌨️ **Space** plays from the playhead, also while you are on a slider
 
@@ -98,6 +99,7 @@ Sample peaks stay at or below −1 dBFS, so a sharp, punchy sound may end up bel
   - `site/src/core.js`: the audio work (find the sounds, split, fades, loudness, loops, WAV, zip). No DOM, so it runs in Node too
   - `site/src/app.js`: Chomp Trim and what both screens share (loading, playback, saving)
   - `site/src/studio.js`: Chomp Studio (timeline, panel, editing, keys, script names, recording)
+  - `site/src/layers.js`: Layers in the Studio (stack sounds into one)
   - `site/src/strings.js`: every piece of interface text
   - `site/_headers`: security headers, including a CSP with `connect-src 'self'`, so the page can send only to its own address
 - `worker/index.js`: the download counter. Each download sends one line such as `zip fx 6` (how it was saved, the sound type, the number of sounds) to `/count`; the Worker checks it against fixed words and stores it in Cloudflare Workers Analytics Engine. No file names, no cookie, no IP address kept

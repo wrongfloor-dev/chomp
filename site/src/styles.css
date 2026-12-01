@@ -335,3 +335,27 @@ legend.sh+*{clear:both}
 .legal section{margin-top:2rem;padding-top:1rem;border-top:1px solid var(--line)}
 .legal .btn{margin-top:1.5rem}
 .legal .updated{color:var(--muted);font-size:.9rem;margin-top:2rem}
+
+/* Layers (layers.js): under the Studio, one row per layer, its wave on a shared time axis */
+.layers{border-top:var(--b) solid var(--ink);background:var(--surface);padding:.75rem clamp(.75rem,1.6vw,1.5rem) 1rem}
+.lay-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}
+.lay-head h2{margin:0;font-size:1.05rem}
+.lay-sub{margin:0;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.lay-acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:.4rem}
+#layPlay .ic-stop,#layPlay.on .ic-play{display:none}
+#layPlay.on .ic-stop{display:inline}
+.lay-empty{margin:.5rem 0 0;color:var(--muted);max-width:60rem}
+.lay-list{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.4rem}
+.lay{display:grid;grid-template-columns:minmax(6rem,11rem) minmax(0,1fr) auto auto auto;align-items:center;gap:.4rem .75rem}
+.lay-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lay-wave{display:block;width:100%;height:44px;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  --l-bg:#FFFBF4;--l-grid:#F0E6D4;--l-block:#E3F1DF;--l-wave:var(--acc);--l-ink:var(--ink)}
+.lay-wave:active{cursor:grabbing}
+.lay-at,.lay-vol{display:flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:600;white-space:nowrap}
+.lay-at input{width:5.2em;min-height:32px;font:inherit;font-variant-numeric:tabular-nums;padding:.15rem .35rem;border:var(--b) solid var(--line);border-radius:6px;background:var(--surface);color:inherit}
+.lay-at i{font-style:normal;color:var(--muted)}
+.lay-vol input{width:7rem;accent-color:var(--acc)}
+.lay-vol output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--muted)}
+.lay .x{font-size:1.25rem;line-height:1}
+@media (prefers-color-scheme:dark){.lay-wave{--l-bg:#1B1813;--l-grid:#26211A;--l-block:#1E3324}}
+@media (max-width:760px){.lay{grid-template-columns:minmax(0,1fr) auto}.lay-wave{grid-column:1/-1;grid-row:2}.lay-at,.lay-vol{grid-row:3}.lay .x{grid-row:1;grid-column:2}}

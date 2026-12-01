@@ -164,12 +164,36 @@
       for (let i = 0; i < fo; i++) c[n - 1 - i] *= i / fo;
     }
     if (opt && !opt.level) return { chs: out, sr, gain: 1, lufsBefore: NaN };
-    const kind = opt && (KINDS[opt.kind] || opt.kind === 'custom') ? opt.kind : DEFAULT_KIND, lufs = levelOf(out, sr, kind), pk = peakOf(out);
+    return levelTo(out, sr, opt);
+  }
+  // to the loudness of opt.kind (or opt.lufs for 'custom'), with the sample peak at or below -1 dBFS; changes out in place
+  function levelTo(out, sr, opt) {
+    const n = out[0].length, kind = opt && (KINDS[opt.kind] || opt.kind === 'custom') ? opt.kind : DEFAULT_KIND, lufs = levelOf(out, sr, kind), pk = peakOf(out);
     const target = kind === 'custom' ? clampLufs(opt.lufs) : KINDS[kind].lufs;
     let gain = pk > 0 ? PEAK / pk : 1;
     if (isFinite(lufs)) gain = Math.min(Math.pow(10, (target - lufs) / 20), gain);
     for (const c of out) for (let i = 0; i < n; i++) c[i] *= gain;
     return { chs: out, sr, gain, lufsBefore: lufs };
+  }
+
+  // ---------- layers: several sounds on top of each other, as one bigger sound ----------
+  // one channel at another sample rate, by linear interpolation (simple; enough for layering effects)
+  function resample(x, from, to) {
+    if (from === to) return x;
+    const n = Math.max(1, Math.round(x.length * to / from)), y = new Float32Array(n), k = from / to;
+    for (let i = 0; i < n; i++) { const p = i * k, j = Math.floor(p), u = p - j, a = x[Math.min(j, x.length - 1)], b = x[Math.min(j + 1, x.length - 1)]; y[i] = a + (b - a) * u }
+    return y;
+  }
+  // layers: [{ chs, sr, at, db }], each already made by makePiece (fades, same loudness); at: start in seconds, db: volume.
+  // Adds them up at their start times at sample rate sr, in stereo when any layer is stereo (a mono layer goes to both
+  // sides), then sets the sum to the loudness of opt.kind with the peak at or below -1 dBFS.
+  function mixLayers(layers, sr, opt) {
+    if (!layers.length) return null;
+    const ch = Math.min(2, Math.max(...layers.map(l => l.chs.length)));
+    const parts = layers.map(l => ({ chs: l.chs.map(c => resample(c, l.sr, sr)), at: Math.max(0, Math.round((l.at || 0) * sr)), g: Math.pow(10, (l.db || 0) / 20) }));
+    const n = Math.max(...parts.map(p => p.at + p.chs[0].length)), out = Array.from({ length: ch }, () => new Float32Array(n));
+    for (const p of parts) for (let c = 0; c < ch; c++) { const src = p.chs[Math.min(c, p.chs.length - 1)], dst = out[c]; for (let i = 0; i < src.length; i++) dst[p.at + i] += src[i] * p.g }
+    return levelTo(out, sr, opt);
   }
 
   // ---------- files ----------
@@ -349,7 +373,7 @@
     HOP_MS, GAP_MS, MIN_MS, PRE_MS, POST_MS, FADE_IN_MS, FADE_OUT_MS, KINDS, DEFAULT_KIND, CUSTOM, clampLufs, PEAK, MAX_SECONDS,
     LOOP_XF_MS, RUMBLE_HZ, MONO_DB, CLIP_AT, CUTOFF_DB, QUIETER_LU, LONGER_X,
     mixMono, envOf, findPieces, loudness, maxMomentary, levelOf, peakOf, makePiece, encodeWav, readWav, makeZip, readZip, crc32, baseName, pieceName, uniqueNames,
-    highPass, sameChannels, loopCrossfade, soundStats, setLabels, makeSprite, godotSet, lineName,
+    highPass, sameChannels, loopCrossfade, levelTo, resample, mixLayers, soundStats, setLabels, makeSprite, godotSet, lineName,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChompCore = api;

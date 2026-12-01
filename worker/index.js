@@ -1,7 +1,7 @@
 // Chomp's Worker. Everything is static (site/), except POST /count: the page sends one line per download, such as
 // "zip fx 6" (how it was saved, the sound type, how many sounds). That goes into Workers Analytics Engine as a count.
 // No IP address, no file, no file name, no cookie: the line is checked against fixed words and a number, nothing else is kept.
-export const SAVES = ['wav', 'zip', 'sprite', 'folder'];
+export const SAVES = ['wav', 'zip', 'sprite', 'folder', 'layers'];
 export const KINDS = ['fx', 'voice', 'music', 'ambience', 'custom'];
 export const MAX_SOUNDS = 999;
 

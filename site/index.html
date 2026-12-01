@@ -216,6 +216,25 @@
       </div>
     </aside>
   </div>
+
+  <!-- layers: several sounds stacked into one bigger sound -->
+  <section class="layers" id="layers" aria-labelledby="layTitle">
+    <div class="lay-head">
+      <h2 id="layTitle" data-str="layTitle"></h2>
+      <p class="lay-sub" id="laySub" role="status"></p>
+      <span class="lay-acts">
+        <button class="btn ghost" type="button" id="layAdd" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-str="layAdd"></span></button>
+        <label class="btn ghost file-btn">
+          <input type="file" id="layFiles" accept="audio/*,.wav,.mp3,.ogg,.oga,.flac,.m4a,.aac,.opus,.webm" multiple>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-str="layAddFiles"></span>
+        </label>
+        <button class="btn ghost" type="button" id="layPlay" disabled><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M7 4.5l13 7.5-13 7.5z"/><rect class="ic-stop" x="6" y="6" width="12" height="12" rx="2"/></svg><span id="layPlayL"></span></button>
+        <button class="btn primary" type="button" id="layDownload" data-str="layDownload" disabled></button>
+      </span>
+    </div>
+    <p class="lay-empty" id="layEmpty" data-str="layEmpty"></p>
+    <ol class="lay-list" id="layList"></ol>
+  </section>
   <p class="keys" id="sKeys" aria-hidden="true"><span><kbd>Space</kbd><span data-str="play"></span></span><span><kbd>S</kbd><span data-str="split"></span></span><span><kbd>J</kbd><span data-str="join"></span></span><span><kbd>Delete</kbd><span data-str="remove"></span></span><span><kbd>Z</kbd><span data-str="zoomFit"></span></span><span><kbd>L</kbd><span data-str="loop"></span></span><span><kbd id="kbdMod">Ctrl</kbd><kbd>Z</kbd><span data-str="undo"></span></span><span><kbd>Esc</kbd><span id="sKeysBack"></span></span></p>
 </section>
 
@@ -263,6 +282,7 @@
 <script src="/src/strings.js"></script>
 <script src="/src/core.js"></script>
 <script src="/src/studio.js"></script>
+<script src="/src/layers.js"></script>
 <script src="/src/app.js"></script>
 </body>
 </html>
