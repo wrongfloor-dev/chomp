@@ -359,3 +359,8 @@ legend.sh+*{clear:both}
 .lay .x{font-size:1.25rem;line-height:1}
 @media (prefers-color-scheme:dark){.lay-wave{--l-bg:#1B1813;--l-grid:#26211A;--l-block:#1E3324}}
 @media (max-width:760px){.lay{grid-template-columns:minmax(0,1fr) auto}.lay-wave{grid-column:1/-1;grid-row:2}.lay-at,.lay-vol{grid-row:3}.lay .x{grid-row:1;grid-column:2}}
+/* dropping in the Studio: the page stays visible; on Layers only that section lights up */
+.drop[data-zone=add],.drop[data-zone=layers]{background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.drop[data-zone=layers]{border-color:transparent;place-items:start center;padding-top:20vh}
+.drop[data-zone=add] .drop-in,.drop[data-zone=layers] .drop-in{background:var(--surface);border:var(--b) solid var(--ink);border-radius:var(--r);padding:1rem 1.75rem;box-shadow:var(--lift) var(--lift) 0 var(--shadow)}
+.layers.drop-on{outline:4px dashed var(--acc);outline-offset:-6px;background:var(--tint)}

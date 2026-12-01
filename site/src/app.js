@@ -103,7 +103,8 @@
 
   const inStudio = () => !$('studio').hidden;
   // whole: each file is one block over the whole file (the Studio opened on its own). In the Studio a new file stays in the Studio.
-  async function load(list, whole, split) {
+  // add: a file dropped into the Studio joins the files already open (a chip each) instead of replacing them.
+  async function load(list, whole, split, add) {
     if (inStudio()) whole = split ? false : studioWhole;
     const files = [...list].filter(f => f && f.size > 0);
     if (!files.length || busy) return;
@@ -125,6 +126,20 @@
     }
     $('working').hidden = true; busy = false;
     if (!done.length) { if (!inStudio()) $(before).hidden = false; note(errs.join(' '), true); return }
+    if (add && S && inStudio()) {
+      pushHist(); const base = S.files.length;
+      done.forEach((x, k) => {
+        const fi = base + k; S.files.push(x.d);
+        if (x.saved) { x.d.monoOut = x.saved.mono; x.saved.clips.forEach(o => S.clips.push(Object.assign(newClip(x.d, fi, o.start, o.end), o))); return }
+        x.found.forEach(r => S.clips.push(newClip(x.d, fi, r.start, r.end)));
+      });
+      sortClips(); S.multi = true;
+      const first = S.clips.find(c => c.fi === base) || null;
+      S.cur = base; S.sel = first; S.view = [0, curFile().len]; S.play = first ? first.start : 0;
+      render();
+      note([...errs, done.length === 1 ? t('addedFile', { name: done[0].d.name }) : t('addedFiles', { n: done.length })].join(' '), !!errs.length);
+      bite(); return;
+    }
     const multi = done.length > 1, clips = [];
     done.forEach((x, fi) => {
       const ranges = multi && !whole ? [{ start: x.found[0].start, end: x.found[x.found.length - 1].end }] : x.found;
@@ -551,9 +566,22 @@
   let depth = 0;
   const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
   window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; $('drop').classList.add('on') });
-  window.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy' });
-  window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) $('drop').classList.remove('on') });
-  window.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); depth = 0; $('drop').classList.remove('on'); load(e.dataTransfer.files) });
+  // where a drop lands, shown while dragging: on Layers, into the open Studio, or a new start
+  const onLayers = e => inStudio() && e.target && e.target.closest && !!e.target.closest('#layers');
+  let zone = '';
+  window.addEventListener('dragover', e => {
+    if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy';
+    const z = onLayers(e) ? 'layers' : inStudio() && S ? 'add' : 'new';
+    if (z !== zone) { zone = z; $('dropText').textContent = t(z === 'layers' ? 'dropLayers' : z === 'add' ? 'dropAdd' : 'dropHere'); $('layers').classList.toggle('drop-on', z === 'layers'); $('drop').dataset.zone = z }
+  });
+  const dragEnd = () => { zone = ''; $('drop').classList.remove('on'); $('layers').classList.remove('drop-on') };
+  window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) dragEnd() });
+  // in the Studio: on Layers a file becomes a layer, anywhere else it joins the open files
+  window.addEventListener('drop', e => {
+    if (!hasFiles(e)) return; e.preventDefault(); depth = 0; dragEnd();
+    const files = [...e.dataTransfer.files];
+    if (onLayers(e)) Layers.addFiles(files); else load(files, undefined, false, inStudio());
+  });
 
   // redraw when the size or the colour scheme changes
   const ro = new ResizeObserver(() => { draw(); drawMinis() });

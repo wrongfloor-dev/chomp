@@ -35,7 +35,7 @@ You recorded ten footsteps in one take. Now you need ten files, without the sile
 
 ## 🎛️ Chomp Studio
 
-When Chomp's cut is not quite what you want, open the Studio: every sound is a block on one timeline, with the selected sound in a panel on the right. It also opens without a file (Studio in the top bar), and a file you drop there starts as one untrimmed sound.
+When Chomp's cut is not quite what you want, open the Studio: every sound is a block on one timeline, with the selected sound in a panel on the right. It also opens without a file (Studio in the top bar), and a file you drop there starts as one untrimmed sound. Drop more files to add them, or drop one on Layers to stack it.
 
 <p align="center"><img src="docs/art/studio.png" alt="Chomp Studio with coin pickup.wav: an overview bar and a timeline with six green blocks, the third one selected with round fade handles. On the right a panel with the name, start, end, fades, loudness and options. Below the timeline: Play, Loop, Play as in game, Split, Join and zoom, then the empty Layers section and a row of keyboard shortcuts." width="100%"></p>
 
@@ -45,7 +45,7 @@ When Chomp's cut is not quite what you want, open the Studio: every sound is a b
 - 🔁 **Make it loop**: crossfades the end into the start and writes loop points into the WAV
 - 🧹 **Remove low rumble**: turns down what is below 80 Hz, such as handling noise and traffic
 - 📜 **Name from script**: paste your lines, one per sound, and each line becomes a file name. The zip gets a `lines.csv` with the full text
-- 🥞 **Layers**: stack sounds into one bigger sound, such as a hit, some debris and a low boom. Add the selected sound or other files, drag each layer to time it and set its volume. Download gives one WAV at the loudness of your sound type
+- 🥞 **Layers**: put sounds on top of each other and download them as one WAV. Drag a layer to move it in time and set its volume
 - 🎤 **Record**: make the sound a few times with a pause in between, stop, and every take is a block. Nothing leaves your computer
 - ⌨️ **Space** plays from the playhead, also while you are on a slider
 

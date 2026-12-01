@@ -67,6 +67,10 @@ for (const f of code) {
     if (re.test(src)) fail('upload', `${rel(f)}: ${what}`);
 }
 
+// ---------- the version in the footer is the version in package.json ----------
+{ const v = JSON.parse(read(path.join(SITE, '..', 'package.json'))).version, idx = read(path.join(SITE, 'index.html'));
+  if (!idx.includes('>Chomp ' + v + '</a>') || !idx.includes('/releases/tag/v' + v + '"')) fail('version', 'index.html footer does not show ' + v) }
+
 // ---------- strings: one source, every key used ----------
 const strSrc = read(path.join(SITE, 'src/strings.js'));
 const STR = vm.runInNewContext(strSrc + ';STR');

@@ -30,8 +30,10 @@ window.ChompLayers = function (A) {
     add({ name: autoNames().get(c), f: c.f, start: c.start, end: c.end, fadeIn: c.fadeIn, fadeOut: c.fadeOut, rumble: c.rumble, mono: !!c.f.monoOut });
   });
   // a file added here: its silence bitten off before the first and after the last sound, as one layer
-  $('layFiles').addEventListener('change', async e => {
-    const files = [...e.target.files].filter(f => f && f.size > 0); e.target.value = '';
+  $('layFiles').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f) });
+  // also for files dropped on the Layers section (app.js)
+  async function addFiles(list) {
+    const files = [...list].filter(f => f && f.size > 0);
     if (!files.length || busy) return;
     busy = true; stop(); const errs = [], added = [];
     for (const file of files) {
@@ -44,7 +46,7 @@ window.ChompLayers = function (A) {
     }
     busy = false; render();
     note([...errs, added.length === 1 ? t('layAdded', { name: added[0] }) : added.length ? t('layAddedN', { n: added.length }) : ''].filter(Boolean).join(' '), !!errs.length);
-  });
+  }
 
   // ---------- playing and saving ----------
   $('layPlay').addEventListener('click', () => {
@@ -127,5 +129,5 @@ window.ChompLayers = function (A) {
   }
   new ResizeObserver(() => drawAll()).observe($('layList'));
   render();
-  return { render, playUi };
+  return { render, playUi, addFiles };
 };

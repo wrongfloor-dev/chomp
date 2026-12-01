@@ -394,8 +394,18 @@ try {
   await js(`(() => { const C = window.ChompCore, sr = 44100, x = new Float32Array(sr * 2); for (let i = sr * 0.5; i < sr; i++) x[i] = 0.4 * Math.sin(i / 6);
     const f = new File([C.encodeWav([x], sr)], 'dropped beep.wav', { type: 'audio/wav' }), dt = new DataTransfer(); dt.items.add(f);
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
-  check('drop: loads in the Studio', await until(`${q('#sTitle')}.textContent === "dropped beep.wav" && !document.querySelector("#drop").classList.contains("on")`) && await studioOpen());
+  check('drop: joins the open files in the Studio', await until(`${q('#sTitle')}.textContent === "3 files" && document.querySelectorAll(".chip").length === 3 && document.querySelectorAll(".chip")[2].getAttribute("aria-pressed") === "true" && ${q('#sDone')}.textContent === "Added dropped beep.wav." && !document.querySelector("#drop").classList.contains("on")`) && await studioOpen(), await js(`${q('#sTitle')}.textContent + " | " + ${q('#sDone')}.textContent`));
   check('layers: stay when another file opens', await js('document.querySelectorAll("#layList .lay").length === 1'));
+  // one after another, and onto Layers: a file dropped there becomes a layer
+  const dropOn = (sel, name) => js(`(() => { const C = window.ChompCore, sr = 44100, x = new Float32Array(sr); for (let i = sr * 0.2; i < sr * 0.6; i++) x[i] = 0.3 * Math.sin(i / 9);
+    const dt = new DataTransfer(); dt.items.add(new File([C.encodeWav([x], sr)], ${JSON.stringify(name)}, { type: 'audio/wav' }));
+    const el = ${sel}; el.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    const zone = document.querySelector('#drop').dataset.zone, text = document.querySelector('#dropText').textContent;
+    el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); return zone + '|' + text })()`);
+  const z1 = await dropOn(q('#tl'), 'second beep.wav');
+  check('drop: one after another adds a fourth file', z1 === 'add|Drop to add to the Studio' && await until(`${q('#sTitle')}.textContent === "4 files"`), z1);
+  const z2 = await dropOn(q('.lay-name'), 'boom.wav');
+  check('drop: on Layers it becomes a layer', z2 === 'layers|Drop to add as layers' && await until('document.querySelectorAll("#layList .lay").length === 2 && document.querySelectorAll(".lay-name")[1].textContent === "boom"') && await js(`${q('#sTitle')}.textContent === "4 files" && !${q('#layers')}.classList.contains("drop-on")`), z2);
 
   // ---------- 1024: the panel moves under the timeline ----------
   await size(1024, 768); await wait(300);
