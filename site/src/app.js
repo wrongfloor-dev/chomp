@@ -71,7 +71,9 @@
   let S = null, busy = false, Layers = null;
   const fmtLen = s => s.toFixed(3) + ' s';
   const fmtClock = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(3).padStart(6, '0');
-  const newClip = (f, fi, a, b) => ({ f, fi, start: a, end: b, fadeIn: C.FADE_IN_MS, fadeOut: C.FADE_OUT_MS, level: true, name: null, loop: false, rumble: false, line: null });
+  // id: stays the same through undo (which copies the sounds), so a sound on a track (layers.js) keeps finding its block
+  let clipIds = 0;
+  const newClip = (f, fi, a, b) => ({ id: ++clipIds, f, fi, start: a, end: b, fadeIn: C.FADE_IN_MS, fadeOut: C.FADE_OUT_MS, level: true, name: null, loop: false, rumble: false, line: null });
   // how a sound is made, for playing and for saving: what you hear is what you get
   const optOf = c => ({ kind, lufs: customLufs, fadeIn: c.fadeIn, fadeOut: c.fadeOut, level: c.level, loop: c.loop, rumble: c.rumble, mono: !!c.f.monoOut });
   // the sound type (effects, voice, music, ambience, or your own value) sets the loudness for the whole set;
@@ -280,12 +282,13 @@
   // ---------- rendering ----------
   function render() {
     const has = !!S;
-    if (Layers) Layers.playUi();
+    if (Layers) Layers.render();
     // without a file the Studio shows itself anyway: an empty timeline, the controls greyed out
     $('studio').classList.toggle('is-empty', !has);
     $('sChooseL').textContent = has ? t('chooseAnother') : t('choose');
     $('sBackL').textContent = $('sKeysBack').textContent = has ? t('back') : t('backStart');
     document.querySelectorAll('#sGrid button, #sGrid input').forEach(x => { x.disabled = !has });
+    $('layFiles').disabled = false;   // Import in Media works in an empty Studio too
     if (!has) {
       $('sTitle').textContent = t('noFile'); $('sSub').textContent = ''; $('files').hidden = true;
       $('undoBtn').disabled = true; $('sDownload').disabled = true; $('sDownload').textContent = t('downloadOne');
@@ -549,13 +552,17 @@
     get busy() { return busy },
     get game() { return game },
     C, $, t, autoNames, fmtLen, minus, labelsAll, labelEls, pushHist, stop, render, kindUi, select, beginEdit, commit, removeClip, fileClips, note, newClip, sortClips, curFile, fmtClock, inStudio, sizeCanvas, peaks, gainAt, loopTail, closeStudio, undo, play, gamePlay, load,
+    afterDraw: () => { if (Layers) Layers.draw() },
+    tracksActive: () => !!Layers && Layers.active(),
+    toggleTracks: () => Layers.toggle(),
   });
   Layers = window.ChompLayers({
     get kind() { return kind },
     get lufs() { return customLufs },
     get S() { return S },
     get cur() { return cur },
-    C, $, t, stop, note, fmtLen, minus, autoNames, sizeCanvas, decode, whyText, save, count, playChs,
+    get ac() { return ac },
+    C, $, t, stop, note, fmtLen, minus, autoNames, sizeCanvas, save, count, playChs, select, peaks, gainAt, load, inStudio,
   });
   function drawEmpty(...a) { return Studio.drawEmpty(...a) }
   function renderInsp(...a) { return Studio.renderInsp(...a) }
@@ -576,11 +583,11 @@
   });
   const dragEnd = () => { zone = ''; $('drop').classList.remove('on'); $('layers').classList.remove('drop-on') };
   window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; depth = Math.max(0, depth - 1); if (!depth) dragEnd() });
-  // in the Studio: on Layers a file becomes a layer, anywhere else it joins the open files
+  // in the Studio: on Layers a file goes onto a track where it is dropped (and joins the open files), anywhere else it joins the open files
   window.addEventListener('drop', e => {
     if (!hasFiles(e)) return; e.preventDefault(); depth = 0; dragEnd();
     const files = [...e.dataTransfer.files];
-    if (onLayers(e)) Layers.addFiles(files); else load(files, undefined, false, inStudio());
+    if (onLayers(e)) Layers.addFiles(files, e); else load(files, undefined, false, inStudio());
   });
 
   // redraw when the size or the colour scheme changes

@@ -172,10 +172,10 @@ body.in-studio>.skip,body.in-studio>.top,body.in-studio>main,body.in-studio>.foo
 .chip{min-height:36px;padding:.3rem .9rem;border:var(--b) solid var(--line);border-radius:999px;background:var(--surface);color:inherit;font:600 .9rem var(--ui);cursor:pointer;max-width:16rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip[aria-pressed=true]{border-color:var(--ink);background:var(--tint);color:var(--acc)}
 
-.studio{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,21vw,330px);background:var(--surface);border:var(--b) solid var(--ink);border-radius:var(--r);box-shadow:var(--lift) var(--lift) 0 var(--shadow);overflow:hidden}
+.studio{display:grid;grid-template-columns:clamp(210px,16vw,270px) minmax(0,1fr) clamp(270px,21vw,330px);background:var(--surface);border:var(--b) solid var(--ink);border-radius:var(--r);box-shadow:var(--lift) var(--lift) 0 var(--shadow);overflow:hidden}
 .stage{min-width:0;display:flex;flex-direction:column}
 .overview{display:block;width:100%;height:40px;border-bottom:var(--b) solid var(--ink);cursor:pointer;touch-action:none}
-.tl{display:block;width:100%;flex:1 1 auto;height:0;min-height:clamp(240px,52vh,560px);touch-action:none;user-select:none;-webkit-user-select:none;
+.tl{display:block;width:100%;flex:1 1 auto;height:0;min-height:clamp(200px,36vh,420px);touch-action:none;user-select:none;-webkit-user-select:none;
   --t-bg:var(--surface);--t-ruler:#FFFBF4;--t-line:var(--ink);--t-tick:#A8977F;--t-text:var(--muted);--t-grid:#F4ECDD;--t-centre:var(--line);
   --t-clip:#F1F8EE;--t-clip-sel:#E3F1DF;--t-clip-line:#9CC5A8;--t-tab:#D7EBD2;--t-tab-sel:var(--acc);--t-tab-text:var(--acc);--t-tab-text-sel:var(--on-acc);
   --t-wave:var(--acc);--t-dim:var(--bitten);--t-handle:var(--surface);--t-ink:var(--ink);--t-play:#D2462B;--t-fadefill:rgba(31,26,20,.07);--t-shade:rgba(251,243,228,.7)}
@@ -233,6 +233,7 @@ legend.sh+*{clear:both}
 
 @media (max-width:1100px){
   .studio{grid-template-columns:1fr}
+  .media{border-right:0;border-bottom:var(--b) solid var(--ink);max-height:15rem;overflow-y:auto}
   .insp{border-left:0;border-top:var(--b) solid var(--ink)}
 }
 
@@ -311,9 +312,9 @@ legend.sh+*{clear:both}
 #gameBtn.on{background:var(--ink);color:var(--bg)}
 #recBtn.rec-on{background:var(--danger,#b3261e);border-color:var(--danger,#b3261e);color:#fff}
 .s-actions{flex-wrap:wrap}
-@media (max-width:1439px){#linesBtn .lbl,#recBtn:not(.rec-on) .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (max-width:1439px){#linesBtn .lbl,#recBtn:not(.rec-on) .lbl,#layDup .lbl,#layDel .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* the panel never makes the Studio taller than the timeline: it scrolls on its own */
-@media (min-width:1101px){.studio-screen .insp{height:0;min-height:100%;overflow-y:auto}}
+@media (min-width:1101px){.studio-screen .insp,.studio-screen .media{height:0;min-height:100%;overflow-y:auto}}
 /* the kind of sound: effects, voice, ambience */
 .kindrow{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;margin:.6rem 0 0}
 .insp .kindrow{margin:0 0 .6rem}
@@ -336,7 +337,7 @@ legend.sh+*{clear:both}
 .legal .btn{margin-top:1.5rem}
 .legal .updated{color:var(--muted);font-size:.9rem;margin-top:2rem}
 
-/* Layers (layers.js): under the Studio, one row per layer, its wave on a shared time axis */
+/* Layers (layers.js): tracks under the Studio timeline, with the list of sounds on the right */
 .layers{border-top:var(--b) solid var(--ink);background:var(--surface);padding:.75rem clamp(.75rem,1.6vw,1.5rem) 1rem}
 .lay-head{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem}
 .lay-head h2{margin:0;font-size:1.05rem}
@@ -344,21 +345,51 @@ legend.sh+*{clear:both}
 .lay-acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:.4rem}
 #layPlay .ic-stop,#layPlay.on .ic-play{display:none}
 #layPlay.on .ic-stop{display:inline}
-.lay-empty{margin:.5rem 0 0;color:var(--muted);max-width:60rem}
-.lay-list{list-style:none;margin:.6rem 0 0;padding:0;display:grid;gap:.4rem}
-.lay{display:grid;grid-template-columns:minmax(6rem,11rem) minmax(0,1fr) auto auto auto;align-items:center;gap:.4rem .75rem}
-.lay-name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lay-wave{display:block;width:100%;height:44px;border-radius:6px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
-  --l-bg:#FFFBF4;--l-grid:#F0E6D4;--l-block:#E3F1DF;--l-wave:var(--acc);--l-ink:var(--ink)}
-.lay-wave:active{cursor:grabbing}
-.lay-at,.lay-vol{display:flex;align-items:center;gap:.35rem;font-size:.85rem;font-weight:600;white-space:nowrap}
-.lay-at input{width:5.2em;min-height:32px;font:inherit;font-variant-numeric:tabular-nums;padding:.15rem .35rem;border:var(--b) solid var(--line);border-radius:6px;background:var(--surface);color:inherit}
-.lay-at i{font-style:normal;color:var(--muted)}
-.lay-vol input{width:7rem;accent-color:var(--acc)}
-.lay-vol output{min-width:4.2em;font-variant-numeric:tabular-nums;color:var(--muted)}
-.lay .x{font-size:1.25rem;line-height:1}
-@media (prefers-color-scheme:dark){.lay-wave{--l-bg:#1B1813;--l-grid:#26211A;--l-block:#1E3324}}
-@media (max-width:760px){.lay{grid-template-columns:minmax(0,1fr) auto}.lay-wave{grid-column:1/-1;grid-row:2}.lay-at,.lay-vol{grid-row:3}.lay .x{grid-row:1;grid-column:2}}
+.lay-tracks{display:grid;grid-template-columns:9.5rem minmax(0,1fr);margin-top:.6rem;border:var(--b) solid var(--line);border-radius:8px;overflow:hidden}
+.lay-heads{padding-top:22px;background:var(--l-ruler-h)}
+.lay-hd{height:64px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;gap:0 .3rem;padding:0 .5rem;border-top:1px solid var(--line);font-size:.8rem}
+.lay-hd-name{font-weight:700}
+.lay-hd input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--acc)}
+.lay-hd output{grid-row:1;grid-column:2;color:var(--muted);font-variant-numeric:tabular-nums}
+.lay-hd-new{background:transparent}
+.lay-cv{display:block;width:100%;height:74px;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:-3px;
+  --l-bg:#FFFBF4;--l-ruler:#F3E9D7;--l-lane:#FFFBF4;--l-lane2:#FAF2E4;--l-grid:#EBDDC6;--l-text:var(--ink);--l-block:#E3F1DF;--l-block-sel:#C9E6C2;--l-wave:var(--acc);--l-ink:var(--ink);--l-line:#9DBF96;--l-play:#D9472B}
+.lay-cv:focus-visible{outline:3px solid var(--focus)}
+.layers.active .lay-tracks{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.media{min-width:0;border-right:var(--b) solid var(--ink);background:var(--surface);padding:.6rem;--l-item:var(--surface)}
+.studio-screen .files{display:none}
+.lay-bin-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.35rem}
+.lay-bin-head h3{margin:0;font-size:.95rem}
+.lay-bin-head .btn{min-height:32px;padding:.2rem .6rem;font-size:.85rem}
+.lay-bin-empty{margin:.25rem 0;color:var(--muted);font-size:.85rem}
+.lay-bin-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:.2rem}
+.lay-bin-list>li{min-width:0}
+.bin-item.sub{margin-left:.6rem}
+.bin-file{font-size:.75rem;font-weight:700;color:var(--muted);margin-top:.4rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bin-item{display:flex;align-items:center;gap:.4rem;padding:.15rem .2rem .15rem .5rem;min-height:34px;border:1.5px solid var(--line);border-radius:6px;background:var(--l-item);cursor:grab;font-size:.85rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.bin-item:hover{border-color:var(--ink)}
+.bin-item.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.bin-item:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.bin-name{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bin-add{display:grid;place-items:center;width:26px;height:26px;flex:none;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);color:var(--acc);cursor:pointer}
+.bin-add .i{width:16px;height:16px}
+.bin-add:hover{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.bin-item.fresh{animation:fresh 2.4s ease-out}
+@keyframes fresh{0%,35%{background:var(--tint);border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.bin-item.fresh{animation:none;border-color:var(--acc)}}
+.bin-len{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bin-ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;padding:.3rem .6rem;border:var(--b) solid var(--ink);border-radius:6px;background:var(--tint);font-weight:700;font-size:.85rem;box-shadow:3px 3px 0 var(--shadow)}
+.layers{--l-ruler-h:#F3E9D7;--l-item:var(--surface)}
+@media (prefers-color-scheme:dark){.lay-cv{--l-bg:#1B1813;--l-ruler:#231F19;--l-lane:#1B1813;--l-lane2:#201C16;--l-grid:#2C261E;--l-block:#1E3324;--l-block-sel:#2A4A31;--l-line:#3F6B48;--l-play:#FF7A5C}.layers{--l-ruler-h:#231F19}}
+@media (max-width:760px){.lay-tracks{grid-template-columns:6.5rem minmax(0,1fr)}}
+/* a wide, tall enough screen: the Studio fills the window; the tracks take what they need (at most 45%), the editor the rest */
+@media (min-width:1101px) and (min-height:700px){
+  .studio-screen{height:100vh;height:100dvh}
+  .studio-screen .studio{flex:1 1 0;min-height:0}
+  .studio-screen .tl{min-height:120px}
+  .layers{flex:0 1 auto;max-height:45%;display:flex;flex-direction:column;min-height:0;padding-bottom:.5rem}
+  .lay-tracks{flex:0 1 auto;min-height:0;overflow-y:auto}
+}
 /* dropping in the Studio: the page stays visible; on Layers only that section lights up */
 .drop[data-zone=add],.drop[data-zone=layers]{background:color-mix(in srgb,var(--bg) 35%,transparent)}
 .drop[data-zone=layers]{border-color:transparent;place-items:start center;padding-top:20vh}

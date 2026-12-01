@@ -67,7 +67,7 @@ const until = async (expr, ms = 8000) => { const t0 = Date.now(); while (Date.no
 const size = (w, h = 900) => P('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 500 });
 const shot = async name => { if (!SHOTS) return; const { data } = await P('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(data, 'base64')) };
 const setFiles = async (sel, files) => { const { root } = await P('DOM.getDocument'); const { nodeId } = await P('DOM.querySelector', { nodeId: root.nodeId, selector: sel }); await P('DOM.setFileInputFiles', { nodeId, files }) };
-const key = async (k, mods = 0) => { const code = { g: 'KeyG', j: 'KeyJ', ' ': 'Space', ArrowRight: 'ArrowRight', ArrowLeft: 'ArrowLeft', Tab: 'Tab', Delete: 'Delete', Escape: 'Escape', s: 'KeyS', z: 'KeyZ' }[k] || k; const vk = { g: 71, j: 74, ' ': 32, ArrowRight: 39, ArrowLeft: 37, Tab: 9, Delete: 46, Escape: 27, s: 83, z: 90 }[k];
+const key = async (k, mods = 0) => { const code = { d: 'KeyD', g: 'KeyG', j: 'KeyJ', ' ': 'Space', ArrowRight: 'ArrowRight', ArrowLeft: 'ArrowLeft', Tab: 'Tab', Delete: 'Delete', Escape: 'Escape', s: 'KeyS', z: 'KeyZ' }[k] || k; const vk = { d: 68, g: 71, j: 74, ' ': 32, ArrowRight: 39, ArrowLeft: 37, Tab: 9, Delete: 46, Escape: 27, s: 83, z: 90 }[k];
   await P('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, modifiers: mods, windowsVirtualKeyCode: vk, text: k === ' ' ? ' ' : undefined }); await P('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code, modifiers: mods, windowsVirtualKeyCode: vk }) };
 const lastDownload = async (ext) => { for (let i = 0; i < 100; i++) { const f = fs.readdirSync(dl).filter(n => n.endsWith(ext)); if (f.length) { await wait(200); return path.join(dl, f[f.length - 1]) } await wait(100) } return null };
 
@@ -98,7 +98,7 @@ try {
 
   // ---------- the Studio on its own: no file first ----------
   await js(`${q('#openStudio')}.click()`);
-  check('studio on its own: opens empty over the whole window', await until(`${q('#studio')}.classList.contains("is-empty") && ${q('#playBtn')}.disabled && ${q('#fadeIn')}.disabled && !${q('#sGrid')}.hidden`) && await studioOpen() && await js(`location.hash === "#studio" && ${q('#studio')}.getBoundingClientRect().width === innerWidth && ${q('.top')}.offsetParent === null`));
+  check('studio on its own: opens empty over the whole window', await until(`${q('#studio')}.classList.contains("is-empty") && ${q('#playBtn')}.disabled && ${q('#fadeIn')}.disabled && !${q('#sGrid')}.hidden`) && await studioOpen() && await js(`location.hash === "#studio" && ${q('#studio')}.getBoundingClientRect().width === document.documentElement.clientWidth && ${q('.top')}.offsetParent === null`));
   await shot('1a-studio-empty-1280');
   await key('Escape');
   check('empty studio: Escape goes back to the start', await until(`!${q('#empty')}.hidden`) && !(await studioOpen()) && await js('location.hash === ""'));
@@ -355,35 +355,68 @@ try {
   await js('document.querySelectorAll(".chip")[1].click()');
   check('multi: the chip shows the other file', await js('document.querySelectorAll(".chip")[1].getAttribute("aria-pressed") === "true"'));
 
-  // ---------- layers: stack sounds into one bigger sound ----------
-  check('layers: empty, with only adding possible', await js(`!${q('#layEmpty')}.hidden && ${q('#layPlay')}.disabled && ${q('#layDownload')}.disabled && !${q('#layAdd')}.disabled`));
-  await js(`${q('#layAdd')}.click()`);
-  check('layers: the selected sound becomes a layer', await until(`document.querySelectorAll("#layList .lay").length === 1 && ${q('#layEmpty')}.hidden && ${q('.lay-name')}.textContent === "footsteps"`));
+  // ---------- Media and tracks: drag sounds from Media onto a track ----------
+  const sub = () => js(`${q('#laySub')}.textContent`);
+  const binN = () => js('document.querySelectorAll("#layBin .bin-item").length');
+  const tracksN = () => js('document.querySelectorAll("#layHeads .lay-hd:not(.lay-hd-new)").length');
+  const box = sel => js(`(() => { const r = ${sel}.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, l: r.left, t: r.top, w: r.width, h: r.height } })()`);
+  await js(`${q('#layers')}.scrollIntoView({ block: 'center' })`); await wait(150);
+  const clipsN = await js('document.querySelectorAll("#pieces .piece").length');
+  check('media: left of the editor, with every sound of the open files', await js(`${q('#media')}.getBoundingClientRect().right <= ${q('#tl')}.getBoundingClientRect().left + 1`) && await js(`${q('#layPlay')}.disabled && ${q('#layDownload')}.disabled && ${q('#layDup')}.disabled`) && await binN() === clipsN && await tracksN() === 0 && await js('!document.querySelector("#layBin .bin-file")'), `${await binN()} vs ${clipsN}`);
+  const firstName = await js('document.querySelector("#layBin .bin-name").textContent');
+  { const p = await box('document.querySelectorAll("#layBin .bin-item")[1]'); await click(p.x - 20, p.y) }
+  check('media: a click opens the sound in the editor', await until(`${q('#sTitle')}.textContent === "2 files" && document.querySelectorAll("#layBin .bin-item")[1].classList.contains("on")`) && await js(`${q('#laySub')}.textContent === ""`));
+  await js('document.querySelectorAll("#layBin .bin-add")[0].click()');
+  check('media: + puts the sound on track 1', await until(`${q('#laySub')}.textContent.startsWith("1 sound on 1 track, ")`) && await tracksN() === 1 && !await js(`${q('#layDup')}.disabled`), await sub());
+  await js('document.querySelectorAll("#layBin .bin-add")[1].click()');
+  check('media: + adds the next one at the end of the track', await until(`${q('#laySub')}.textContent.startsWith("2 sounds on 1 track, ")`), await sub());
+  await js(`${q('#layCv')}.focus()`); await key('d');
+  check('layers: D on the tracks duplicates the sound right after itself', await until(`${q('#laySub')}.textContent.startsWith("3 sounds on 1 track, ")`), await sub());
+  await key('Delete');
+  check('layers: Delete on the tracks removes it from the track, not from the timeline', await until(`${q('#laySub')}.textContent.startsWith("2 sounds on 1 track, ")`) && await binN() === clipsN, await sub());
+  // drag a sound from the list onto the empty lane: a second track
+  await js(`${q('#layers')}.scrollIntoView({ block: 'center' })`); await wait(150);
+  { const p = await box('document.querySelectorAll("#layBin .bin-item")[0]'), c = await box(q('#layCv'));
+    const to = { x: c.l + 40, y: c.t + 22 + 52 + 26 };
+    await mouse('mousePressed', p.x, p.y); for (let k = 1; k <= 8; k++) await mouse('mouseMoved', p.x + (to.x - p.x) * k / 8, p.y + (to.y - p.y) * k / 8); await mouse('mouseReleased', to.x, to.y) }
+  check('layers: dragged onto the empty lane, it gets a track of its own', await until(`${q('#laySub')}.textContent.startsWith("3 sounds on 2 tracks, ")`) && await tracksN() === 2, await sub());
+  // click a sound on a track: its block opens above; edit it there and the track follows
+  { const c = await box(q('#layCv')); await click(c.l + 70, c.t + 22 + 52 + 30) }
+  const nameNow = () => js(`${q('#clipName')}.value || ${q('#clipName')}.placeholder`);
+  check("layers: clicking a sound on a track opens its block above", await until(`(${q("#clipName")}.value || ${q("#clipName")}.placeholder).startsWith(${JSON.stringify(firstName)})`), (await nameNow()) + " vs " + firstName + " bin: " + await js(`[...document.querySelectorAll("#layBin li")].map(x => x.textContent).join(" | ")`));
+  { const c = await box(q('#layCv')); await click(c.l + c.w * 0.5, c.t + 22 + 26) }   // the long sound at the end of track 1
+  { const before = await sub(), end = await val('clipStart') + 0.05; await setNum('clipEnd', end);
+    check('layers: a shorter block makes the track shorter at once', await until(`${q('#laySub')}.textContent !== ${JSON.stringify(before)}`), before + ' → ' + await sub()) }
+  await js('document.querySelector("#undoBtn").click()');
   await setFiles('#layFiles', [doorFile]);
-  check('layers: an added file becomes a layer', await until(`document.querySelectorAll("#layList .lay").length === 2 && document.querySelectorAll(".lay-name")[1].textContent === "door creak"`));
-  await js(`(() => { const r = document.querySelectorAll(".lay-at input")[1]; r.value = 252; r.dispatchEvent(new Event("change", { bubbles: true })) })()`);
-  check('layers: start snaps to 5 ms', await js('+document.querySelectorAll(".lay-at input")[1].value === 250'));
-  await js(`(() => { const r = document.querySelectorAll(".lay-vol input")[1]; r.value = -6; r.dispatchEvent(new Event("input", { bubbles: true })) })()`);
-  { const r = await js('(() => { const b = document.querySelectorAll(".lay-wave")[1].getBoundingClientRect(); return { x: b.left + b.width * 0.3, y: b.top + b.height / 2, w: b.width } })()');
-    const m = (type, x, buttons) => P('Input.dispatchMouseEvent', { type, x, y: r.y, button: 'left', buttons, clickCount: 1 });
-    await m('mousePressed', r.x, 1); await m('mouseMoved', r.x + 40, 1); await m('mouseMoved', r.x + 80, 1); await m('mouseReleased', r.x + 80, 0);
-    const at = await js('+document.querySelectorAll(".lay-at input")[1].value');
-    check('layers: dragging a wave moves its start', at > 250 && at % 5 === 0, String(at));
-    await js(`(() => { const r = document.querySelectorAll(".lay-at input")[1]; r.value = 250; r.dispatchEvent(new Event("change", { bubbles: true })) })()`) }
-  check('layers: volume shows in dB',await js('document.querySelectorAll(".lay-vol output")[1].textContent === "−6 dB"'));
+  check('media: Import adds the file to Media only, and it lights up', await until(`${q('#sTitle')}.textContent === "3 files" && !!document.querySelector("#layBin .bin-item.fresh") && ${q('#laySub')}.textContent.startsWith("3 sounds on 2 tracks, ")`), await js(`${q('#sTitle')}.textContent + " | " + ${q('#laySub')}.textContent`));
+  await js('(() => { const r = document.querySelectorAll("#layHeads input")[1]; r.value = -6; r.dispatchEvent(new Event("input", { bubbles: true })) })()');
+  check('layers: track volume shows in dB', await js('document.querySelectorAll("#layHeads output")[1].textContent === "−6 dB"'));
+  // Space plays the tracks when you last worked in them, the sound in the editor when you last worked there
+  { const c = await box(q('#layCv')); await click(c.l + c.w - 20, c.t + 10) }
+  await key(' ');
+  check('layers: Space after a click in the tracks plays the tracks', await until(`${q('#layPlay')}.classList.contains('on') && !${q('#playBtn')}.classList.contains('on')`));
+  await key(' '); await until(`!${q('#layPlay')}.classList.contains('on')`);
+  { const b = await tlBox(); await click(b.x + b.w * 0.5, b.y + 10) }
+  await key(' ');
+  check('layers: Space after a click in the editor plays the sound', await until(`${q('#playBtn')}.classList.contains('on') && !${q('#layPlay')}.classList.contains('on')`));
+  await key(' ');
+  await js(`${q('#layZoomIn')}.click(); ${q('#layZoomOut')}.click(); ${q('#layZoomFit')}.click()`);
   await js(`${q('#layPlay')}.click()`);
   check('layers: plays, the button says Stop', await until(`${q('#layPlay')}.classList.contains("on") && ${q('#layPlayL')}.textContent === "Stop" && !${q('#playBtn')}.classList.contains("on")`));
   await js(`${q('#layPlay')}.click()`);
   await shot('10a-layers-1280');
-  const subLen = await js(`parseFloat(${q('#laySub')}.textContent.split(", ")[1])`);
+  const subLen = parseFloat((await sub()).split(', ').pop());   // '3.010 s total'
   await js(`${q('#layDownload')}.click()`);
   { const f = await lastDownload('_layered.wav'), w = f && C.readWav(new Uint8Array(fs.readFileSync(f)));
-    check('layers: one WAV, stereo at the first layer\'s rate, as long as shown', !!w && path.basename(f) === 'footsteps_layered.wav' && w.sr === 48000 && w.chs.length === 2 && Math.abs(w.chs[0].length / w.sr - subLen) < 0.002, f + ' ' + (w && [w.sr, w.chs.length, w.chs[0].length / w.sr, subLen]));
+    check('layers: one WAV, stereo, as long as shown', !!w && path.basename(f) === firstName + '_layered.wav' && w.chs.length === 2 && Math.abs(w.chs[0].length / w.sr - subLen) < 0.002, f + ' ' + (w && [w.sr, w.chs.length, w.chs[0].length / w.sr, subLen]));
     check('layers: peak at or below -1 dBFS', !!w && C.peakOf(w.chs) <= C.PEAK + 1e-3);
     if (f) fs.unlinkSync(f) }
-  check('layers: counted', counted.some(d => d.blobs[0] === 'layers' && d.doubles[0] === 2), JSON.stringify(counted.slice(-2)));
-  await js(`document.querySelectorAll("#layList .x")[0].click()`);
-  check('layers: remove one', await until('document.querySelectorAll("#layList .lay").length === 1'));
+  check('layers: counted', counted.some(d => d.blobs[0] === 'layers' && d.doubles[0] === 3), JSON.stringify(counted.slice(-2)));
+  { const c = await box(q('#layCv')); await click(c.l + c.w * 0.5, c.t + 22 + 28) }   // pick the long sound on track 1
+  await js(`${q('#layDel')}.click()`);
+  check('layers: Remove takes the selected one off', await until(`${q('#laySub')}.textContent.startsWith("2 sounds on ")`), await sub());
+  await js('scrollTo(0, 0)');
 
   // ---------- dropping a file while in the Studio: it stays in the Studio ----------
   await js(`(() => { const C = window.ChompCore, sr = 44100, x = new Float32Array(sr * 2); for (let i = sr * 0.5; i < sr; i++) x[i] = 0.4 * Math.sin(i / 6);
@@ -394,18 +427,18 @@ try {
   await js(`(() => { const C = window.ChompCore, sr = 44100, x = new Float32Array(sr * 2); for (let i = sr * 0.5; i < sr; i++) x[i] = 0.4 * Math.sin(i / 6);
     const f = new File([C.encodeWav([x], sr)], 'dropped beep.wav', { type: 'audio/wav' }), dt = new DataTransfer(); dt.items.add(f);
     window.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
-  check('drop: joins the open files in the Studio', await until(`${q('#sTitle')}.textContent === "3 files" && document.querySelectorAll(".chip").length === 3 && document.querySelectorAll(".chip")[2].getAttribute("aria-pressed") === "true" && ${q('#sDone')}.textContent === "Added dropped beep.wav." && !document.querySelector("#drop").classList.contains("on")`) && await studioOpen(), await js(`${q('#sTitle')}.textContent + " | " + ${q('#sDone')}.textContent`));
-  check('layers: stay when another file opens', await js('document.querySelectorAll("#layList .lay").length === 1'));
-  // one after another, and onto Layers: a file dropped there becomes a layer
+  check('drop: joins the open files in the Studio', await until(`${q('#sTitle')}.textContent === "4 files" && document.querySelectorAll(".chip").length === 4 && document.querySelectorAll(".chip")[3].getAttribute("aria-pressed") === "true" && ${q('#sDone')}.textContent === "Added dropped beep.wav." && !document.querySelector("#drop").classList.contains("on")`) && await studioOpen(), await js(`${q('#sTitle')}.textContent + " | " + ${q('#sDone')}.textContent`));
+  check('layers: stay when another file opens', (await sub()).startsWith("2 sounds on "), await sub());
+  // one after another, and onto the tracks: a file dropped there goes on a track where it lands
   const dropOn = (sel, name) => js(`(() => { const C = window.ChompCore, sr = 44100, x = new Float32Array(sr); for (let i = sr * 0.2; i < sr * 0.6; i++) x[i] = 0.3 * Math.sin(i / 9);
     const dt = new DataTransfer(); dt.items.add(new File([C.encodeWav([x], sr)], ${JSON.stringify(name)}, { type: 'audio/wav' }));
     const el = ${sel}; el.dispatchEvent(new DragEvent('dragover', { dataTransfer: dt, bubbles: true, cancelable: true }));
     const zone = document.querySelector('#drop').dataset.zone, text = document.querySelector('#dropText').textContent;
     el.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); return zone + '|' + text })()`);
   const z1 = await dropOn(q('#tl'), 'second beep.wav');
-  check('drop: one after another adds a fourth file', z1 === 'add|Drop to add to the Studio' && await until(`${q('#sTitle')}.textContent === "4 files"`), z1);
-  const z2 = await dropOn(q('.lay-name'), 'boom.wav');
-  check('drop: on Layers it becomes a layer', z2 === 'layers|Drop to add as layers' && await until('document.querySelectorAll("#layList .lay").length === 2 && document.querySelectorAll(".lay-name")[1].textContent === "boom"') && await js(`${q('#sTitle')}.textContent === "4 files" && !${q('#layers')}.classList.contains("drop-on")`), z2);
+  check('drop: one after another adds a fifth file', z1 === 'add|Drop to import into Media' && await until(`${q('#sTitle')}.textContent === "5 files"`), z1);
+  const z2 = await dropOn(q('#layCv'), 'boom.wav');
+  check('drop: on the tracks it goes on a track and joins the open files', z2 === 'layers|Drop to import and add the sounds where you let go' && await until(`${q('#laySub')}.textContent.startsWith("3 sounds on ") && ${q('#sTitle')}.textContent === "6 files"`) && await js(`!${q('#layers')}.classList.contains("drop-on")`), z2 + ' ' + await sub());
 
   // ---------- 1024: the panel moves under the timeline ----------
   await size(1024, 768); await wait(300);

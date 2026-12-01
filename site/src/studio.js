@@ -209,6 +209,7 @@ window.ChompStudio = function (A) {
     g.beginPath(); g.moveTo(xp - 6 * d, 0); g.lineTo(xp + 6 * d, 0); g.lineTo(xp, 8 * d); g.closePath(); g.fill();
     $('clock').textContent = fmtClock(playPos() / sr);
     drawOverview();
+    if (A.afterDraw) A.afterDraw();   // the tracks under the timeline follow an edit as it happens
   }
   // the overview: always there; the whole file, the sounds, and the part you see
   function drawOverview() {
@@ -314,7 +315,7 @@ window.ChompStudio = function (A) {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') { if (typing) return; e.preventDefault(); undo(); return }
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
-    if (k === ' ') { e.preventDefault(); A.cur ? stop() : play() }
+    if (k === ' ') { e.preventDefault(); if (A.tracksActive && A.tracksActive()) A.toggleTracks(); else A.cur ? stop() : play() }
     else if (k === 's' || k === 'A.S') { e.preventDefault(); split() }
     else if (k === 'j' || k === 'J') { e.preventDefault(); join() }
     else if (k === 'g' || k === 'G') { e.preventDefault(); A.game ? stop() : gamePlay() }

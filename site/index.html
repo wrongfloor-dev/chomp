@@ -147,6 +147,18 @@
   </div>
 
   <div class="studio" id="sGrid">
+    <!-- Media: every file in the Studio and the sounds found in it; drag a sound onto a track below -->
+    <aside class="media" id="media" aria-labelledby="layBinTitle">
+      <div class="lay-bin-head">
+        <h3 id="layBinTitle" data-str="layBinTitle"></h3>
+        <label class="btn ghost file-btn small">
+          <input type="file" id="layFiles" accept="audio/*,.wav,.mp3,.ogg,.oga,.flac,.m4a,.aac,.opus,.webm" multiple>
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-str="layAddFiles"></span>
+        </label>
+      </div>
+      <p class="lay-bin-empty" id="layBinEmpty" data-str="layBinEmpty"></p>
+      <ul class="lay-bin-list" id="layBin"></ul>
+    </aside>
     <div class="stage">
       <canvas class="overview" id="overview" aria-hidden="true"></canvas>
       <canvas class="tl" id="tl" aria-hidden="true"></canvas>
@@ -217,23 +229,25 @@
     </aside>
   </div>
 
-  <!-- layers: several sounds stacked into one bigger sound -->
+  <!-- layers: tracks. Drag sounds from the list onto a track; sounds on different tracks play at the same time.
+       A sound on a track stays linked to its block in the timeline: edit the block and the track follows. -->
   <section class="layers" id="layers" aria-labelledby="layTitle">
     <div class="lay-head">
       <h2 id="layTitle" data-str="layTitle"></h2>
       <p class="lay-sub" id="laySub" role="status"></p>
       <span class="lay-acts">
-        <button class="btn ghost" type="button" id="layAdd" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-str="layAdd"></span></button>
-        <label class="btn ghost file-btn">
-          <input type="file" id="layFiles" accept="audio/*,.wav,.mp3,.ogg,.oga,.flac,.m4a,.aac,.opus,.webm" multiple>
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-str="layAddFiles"></span>
-        </label>
+        <button class="btn ghost icon" type="button" id="layZoomOut"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6"/></svg><span class="sr" data-str="zoomOut"></span></button><button class="btn ghost icon" type="button" id="layZoomIn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M8 11h6M11 8v6"/></svg><span class="sr" data-str="zoomIn"></span></button><button class="btn ghost icon" type="button" id="layZoomFit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 00-2 2v3M21 8V5a2 2 0 00-2-2h-3M16 21h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/></svg><span class="sr" data-str="zoomFit"></span></button>
+        <span class="vsep" aria-hidden="true"></span>
+        <button class="btn ghost" type="button" id="layDup" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span class="lbl" data-str="layDup"></span><kbd aria-hidden="true">D</kbd></button>
+        <button class="btn ghost danger" type="button" id="layDel" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span class="lbl" data-str="layDel"></span></button>
         <button class="btn ghost" type="button" id="layPlay" disabled><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M7 4.5l13 7.5-13 7.5z"/><rect class="ic-stop" x="6" y="6" width="12" height="12" rx="2"/></svg><span id="layPlayL"></span></button>
         <button class="btn primary" type="button" id="layDownload" data-str="layDownload" disabled></button>
       </span>
     </div>
-    <p class="lay-empty" id="layEmpty" data-str="layEmpty"></p>
-    <ol class="lay-list" id="layList"></ol>
+    <div class="lay-tracks">
+        <div class="lay-heads" id="layHeads"></div>
+        <canvas class="lay-cv" id="layCv" tabindex="0" role="application"></canvas>
+    </div>
   </section>
   <p class="keys" id="sKeys" aria-hidden="true"><span><kbd>Space</kbd><span data-str="play"></span></span><span><kbd>S</kbd><span data-str="split"></span></span><span><kbd>J</kbd><span data-str="join"></span></span><span><kbd>Delete</kbd><span data-str="remove"></span></span><span><kbd>Z</kbd><span data-str="zoomFit"></span></span><span><kbd>L</kbd><span data-str="loop"></span></span><span><kbd id="kbdMod">Ctrl</kbd><kbd>Z</kbd><span data-str="undo"></span></span><span><kbd>Esc</kbd><span id="sKeysBack"></span></span></p>
 </section>
