@@ -52,12 +52,14 @@ const send = (method, params = {}, sessionId) => new Promise((res, rej) => { con
 const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
 const { sessionId: S } = await send('Target.attachToTarget', { targetId, flatten: true });
 const P = (m, p) => send(m, p, S);
-const logs = [], requests = [];
+const logs = [], requests = [], dialogs = [];
 listeners.push(m => {
   if (m.sessionId !== S) return;
   if (m.method === 'Runtime.exceptionThrown') logs.push('exception: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) logs.push(m.params.type + ': ' + m.params.args.map(a => a.value ?? a.description).join(' '));
   if (m.method === 'Log.entryAdded' && ['error', 'warning'].includes(m.params.entry.level)) logs.push('log: ' + m.params.entry.text);
+  // the leave-page question: note it and leave, like a user who confirms
+  if (m.method === 'Page.javascriptDialogOpening') { dialogs.push(m.params.type); P('Page.handleJavaScriptDialog', { accept: true }) }
   if (m.method === 'Network.requestWillBeSent') requests.push({ url: m.params.request.url, method: m.params.request.method, t: Date.now() });
 });
 await P('Page.enable'); await P('Runtime.enable'); await P('Log.enable'); await P('Network.enable'); await P('DOM.enable');
@@ -472,7 +474,9 @@ try {
 
   // ---------- 360 px ----------
   await size(360, 740);
+  const asked = dialogs.length;
   await P('Page.navigate', { url: BASE + '/' }); await until('document.readyState === "complete"'); await wait(300);
+  check('leaving with open files: the browser asks first', dialogs.slice(asked).includes('beforeunload'), dialogs.join());
   check('360: no horizontal scroll (empty)', await js('document.documentElement.scrollWidth <= 360'), String(await js('document.documentElement.scrollWidth')));
   await shot('6-empty-360');
   await setFiles('#fileInput', [takeFile]); await until(`${q('#resSub')}.textContent === "5 sounds"`); await wait(300);

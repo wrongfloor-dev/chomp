@@ -69,6 +69,8 @@
   // (samples; fades in ms; level true = match the loudness; name null = automatic). S.cur: the file on the timeline,
   // S.sel: the selected sound or null, S.view: the visible part [a, b] in samples, S.play: the playhead in samples.
   let S = null, busy = false, Layers = null;
+  // the browser asks before a reload or close throws away open files
+  addEventListener('beforeunload', e => { if (S && S.files.length) { e.preventDefault(); e.returnValue = '' } });
   const fmtLen = s => s.toFixed(3) + ' s';
   const fmtClock = s => Math.floor(s / 60) + ':' + (s % 60).toFixed(3).padStart(6, '0');
   // id: stays the same through undo (which copies the sounds), so a sound on a track (layers.js) keeps finding its block
