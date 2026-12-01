@@ -1,5 +1,5 @@
 // README screenshots for Chomp: the simple result (Chomp Trim) and the Studio, in real Chrome with a sound made here.
-// Usage: node docs/art/make-shots.mjs   (CHROME=<path> for another browser). Writes docs/art/trim.png and studio.png.
+// Usage: node docs/art/make-shots.mjs   (CHROME=<path> for another browser). Writes docs/art/trim.png, studio.png and layers.png.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -50,5 +50,16 @@ try {
   await js('document.querySelector("#nextBtn").click(); document.querySelector("#nextBtn").click(); document.activeElement && document.activeElement.blur()');
   await js('document.querySelector("#toast").classList.remove("on")'); await wait(500);
   await shot('studio.png', 1280, 760);
+  // Layers: three coins stacked, the later ones a bit later and softer
+  await js(`(() => { const set = (sel, i, v, ev) => { const r = document.querySelectorAll(sel)[i]; r.value = v; r.dispatchEvent(new Event(ev, { bubbles: true })) };
+    const pick = i => { while (+document.querySelector("#clipPos").textContent.match(/\\d+/)[0] > i + 1) document.querySelector("#prevBtn").click(); while (+document.querySelector("#clipPos").textContent.match(/\\d+/)[0] < i + 1) document.querySelector("#nextBtn").click(); document.querySelector("#layAdd").click() };
+    pick(0); pick(2); pick(4);
+    set(".lay-at input", 1, 60, "change"); set(".lay-at input", 2, 140, "change");
+    set(".lay-vol input", 1, -4, "input"); set(".lay-vol input", 2, -9, "input");
+    document.querySelector("#sDone").textContent = ""; document.querySelector("#toast").classList.remove("on"); document.activeElement && document.activeElement.blur() })()`);
+  await wait(400);
+  { const r = await js('(() => { const b = document.querySelector("#layers").getBoundingClientRect(); return { y: b.top + scrollY, h: b.height } })()');
+    const { data } = await P('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: r.y, width: 1280, height: Math.ceil(r.h), scale: 1 } });
+    fs.writeFileSync(path.join(OUT, 'layers.png'), Buffer.from(data, 'base64')); console.log('layers.png') }
 } finally { chrome.kill(); server.close(); fs.rmSync(TMP, { recursive: true, force: true }); try { fs.rmSync(profile, { recursive: true, force: true }) } catch { } }
 process.exit(0);

@@ -37,7 +37,7 @@ You recorded ten footsteps in one take. Now you need ten files, without the sile
 
 When Chomp's cut is not quite what you want, open the Studio: every sound is a block on one timeline, with the selected sound in a panel on the right. It also opens without a file (Studio in the top bar), and a file you drop there starts as one untrimmed sound.
 
-<p align="center"><img src="docs/art/studio.png" alt="Chomp Studio with coin pickup.wav: an overview bar and a timeline with six green blocks, the third one selected with round fade handles. On the right a panel with the name, start, end, fades, loudness and options. Below the timeline: Play, Loop, Play as in game, Split, Join and zoom, and a row of keyboard shortcuts." width="100%"></p>
+<p align="center"><img src="docs/art/studio.png" alt="Chomp Studio with coin pickup.wav: an overview bar and a timeline with six green blocks, the third one selected with round fade handles. On the right a panel with the name, start, end, fades, loudness and options. Below the timeline: Play, Loop, Play as in game, Split, Join and zoom, then the empty Layers section and a row of keyboard shortcuts." width="100%"></p>
 
 - 🧱 **Drag** a block's edges to trim it, the block itself to move it, its round handles to fade it. Drag across an empty part to add a sound
 - ✂️ **Split** at the playhead (S), **join** with the next sound (J), **remove** (Delete), **undo** (Ctrl+Z)
@@ -48,6 +48,8 @@ When Chomp's cut is not quite what you want, open the Studio: every sound is a b
 - 🥞 **Layers**: stack sounds into one bigger sound, such as a hit, some debris and a low boom. Add the selected sound or other files, drag each layer to time it and set its volume. Download gives one WAV at the loudness of your sound type
 - 🎤 **Record**: make the sound a few times with a pause in between, stop, and every take is a block. Nothing leaves your computer
 - ⌨️ **Space** plays from the playhead, also while you are on a slider
+
+<p align="center"><img src="docs/art/layers.png" alt="Layers under the Studio timeline: three coin sounds stacked into one, 0.445 s long. Each row shows its wave on a shared time axis, a start in milliseconds (0, 60, 140) and a volume (0, −4, −9 dB). Buttons: Add selected sound, Add files, Play layers and Download layered WAV." width="100%"></p>
 
 ## 🎮 In your engine
 
