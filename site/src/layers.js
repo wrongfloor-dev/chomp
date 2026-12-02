@@ -108,6 +108,15 @@ window.ChompLayers = function (A) {
     playChs(m.chs.map(ch => ch.subarray(from)), m.sr); playFrom = ph; tick();
   }
   let playFrom = 0;
+  $('layMp3').setAttribute('aria-label', t('layMp3Of')); $('layMp3').title = t('layMp3Of');
+  $('layMp3').addEventListener('click', async () => {
+    const m = mix(); if (!m) return;
+    stop();
+    let L; try { L = await A.lame() } catch (e) { note(t('errMp3'), true); return }
+    const n = items().length, name = C.baseName(nameOf(clipOf(T[0].items[0])) + '_layered') + '.mp3';
+    try { save(C.encodeMp3(m.chs, m.sr, L), name, 'audio/mpeg'); note(t(n === 1 ? 'layDownloadedOne' : 'layDownloaded', { file: name, n })); count('layers', n) }
+    catch (e) { note(t('errMemory', { name }), true) }
+  });
   $('layDownload').addEventListener('click', () => {
     const m = mix(); if (!m) return;
     stop();
@@ -307,7 +316,7 @@ window.ChompLayers = function (A) {
     if (sel && !trackOf(sel)) sel = null;
     const n = items().length;
     $('laySub').textContent = n ? (n === 1 ? t('layOne', { len: fmtLen(total()) }) : t(T.length === 1 ? 'layNOne' : 'layN', { n, k: T.length, len: fmtLen(total()) })) : '';
-    $('layPlay').disabled = $('layDownload').disabled = !n;
+    $('layPlay').disabled = $('layDownload').disabled = !n; $('layMp3').disabled = $('layDownload').disabled;
     $('layDup').disabled = $('layDel').disabled = !sel;
     cv.setAttribute('aria-label', t('layCanvas'));
     if (!drag && !ownView) fit();

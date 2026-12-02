@@ -233,6 +233,12 @@ try {
   await blurKey('z');
   check('zoom: zoomed in, timeline does not move', await until(`${q('#tl')}.dataset.zoomed === "true"`, 1000) && await js(`${q('#tl')}.getBoundingClientRect().top`) === tlTop);
   await wait(200); await shot('5-zoomed-1280');
+  await wait(500);   // the cuts so far are remembered (0.4 s after a change)
+  { const b = await tlBox(), x = b.x + b.w / 2, y = b.y + 5;
+    await click(x, y); const t1 = await (async () => js(`(() => { const [m, s] = ${q('#clock')}.textContent.split(':'); return +m * 60 + +s })()`))();
+    await mouse('mousePressed', x, y); for (let k = 1; k <= 6; k++) await mouse('mouseMoved', x - k * 20, y); await mouse('mouseReleased', x - 120, y);
+    await click(x, y); const t2 = await (async () => js(`(() => { const [m, s] = ${q('#clock')}.textContent.split(':'); return +m * 60 + +s })()`))();
+    check('pan: zoomed in, dragging the ruler moves along', t2 > t1 + 0.01, `${t1} → ${t2}`) }
   await key('z');
   check('zoom: back to the whole file', await until(`${q('#tl')}.dataset.zoomed === "false"`, 1000));
   // download from the Studio
@@ -246,6 +252,10 @@ try {
     check('zip: stereo 48 kHz kept', w && w.sr === 48000 && w.chs.length === 2, w && `${w.sr} ${w.chs.length}`);
     if (w) check('zip: sound 3 has the dragged length', Math.abs(w.chs[0].length / 48000 - (c3[1] + 0.05 - c3[0])) < 0.012, (w.chs[0].length / 48000).toFixed(3));
   }
+  // snap: an end edge dragged near the playhead lands on it
+  { const e0 = await val('clipEnd'); await click(X(e0 + 0.03), B.y + 5); const p = await (async () => js(`(() => { const [m, s] = ${q('#clock')}.textContent.split(':'); return +m * 60 + +s })()`))();
+    await drag(X(e0), X(p) + 5, midY);
+    check('snap: an edge dragged near the playhead lands on it', Math.abs(await val('clipEnd') - p) < 0.0015, `${p} vs ${await val('clipEnd')}`); }
   await js(`${q('#levelOriginal')}.click()`);
   check('level: original chosen', await js(`${q('#levelOriginal')}.checked && /Measured/.test(${q('#loudNow')}.textContent)`));
   // Space with the focus on a slider still plays, from the playhead
@@ -306,6 +316,12 @@ try {
     const map = files && files['footsteps-sprite.json'] && JSON.parse(new TextDecoder().decode(files['footsteps-sprite.json']));
     const w = files && files['footsteps-sprite.wav'] && C.readWav(files['footsteps-sprite.wav']);
     check('sprite: wav plus json with 5 sounds', z && path.basename(z) === 'footsteps-sprite.zip' && map && Object.keys(map.sprite).length === 5 && map.src[0] === 'footsteps-sprite.wav' && map.resources[0] === 'footsteps-sprite.wav' && Object.values(map.spritemap).every((m, i) => Math.abs(m.end - m.start - Object.values(map.sprite)[i][1] / 1000) < 1e-9) && w && w.sr === 48000, names.join(',')) }
+  await js(`${q('#moreBtn')}.click()`); await js(`${q('#mp3Btn')}.click()`);
+  { const zf = await lastDownload('-mp3.zip'), files = zf && C.readZip(new Uint8Array(fs.readFileSync(zf))), names = files ? Object.keys(files) : [];
+    check('mp3: a zip with 5 MP3s', names.length === 5 && names.every(n => n.endsWith('.mp3')) && names.every(n => files[n][0] === 0xff && (files[n][1] & 0xe0) === 0xe0), names.join(','));
+    for (let i = 0; i < 30 && !counted.some(d => d.blobs[0] === 'mp3'); i++) await wait(100);
+    check('mp3: counted', counted.some(d => d.blobs[0] === 'mp3' && d.doubles[0] === 5), JSON.stringify(counted.slice(-2)));
+    if (zf) fs.unlinkSync(zf) }
   await js(`${q('#moreBtn')}.click()`); await js(`${q('#optGodot')}.click()`); await js(`${q('#exportMenu')}.hidePopover()`);
 
   // ---------- Studio: play as in the game, names from a script, loop, rumble ----------
@@ -322,7 +338,6 @@ try {
   await js(`${q('#optLoop')}.click()`);
   check('loop: fades off while looping', await js(`${q('#optLoop')}.checked && ${q('#fadeIn')}.disabled`));
   await js(`${q('#optRumble')}.click()`);
-  check('rumble: hint names the frequency', await js(`/80 Hz/.test(${q('#optRumble')}.closest("label").textContent)`));
   await wait(200); await shot('12-options-1280');
   await js(`${q('#sDownload')}.click()`);
   { const { files } = await zipNames(); const names = files ? Object.keys(files) : [];
@@ -415,6 +430,10 @@ try {
     check('layers: peak at or below -1 dBFS', !!w && C.peakOf(w.chs) <= C.PEAK + 1e-3);
     if (f) fs.unlinkSync(f) }
   check('layers: counted', counted.some(d => d.blobs[0] === 'layers' && d.doubles[0] === 3), JSON.stringify(counted.slice(-2)));
+  await js(`${q('#layMp3')}.click()`);
+  { const f = await lastDownload('_layered.mp3'), b = f && fs.readFileSync(f);
+    check('layers: one MP3', !!b && b.length > 1000 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0, f);
+    if (f) fs.unlinkSync(f) }
   { const c = await box(q('#layCv')); await click(c.l + c.w * 0.5, c.t + 22 + 28) }   // pick the long sound on track 1
   await js(`${q('#layDel')}.click()`);
   check('layers: Remove takes the selected one off', await until(`${q('#laySub')}.textContent.startsWith("2 sounds on ")`), await sub());

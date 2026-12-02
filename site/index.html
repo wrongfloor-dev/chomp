@@ -220,8 +220,8 @@
         </fieldset>
         <fieldset class="sec opts">
           <legend class="sh"><span data-str="soundOpts"></span></legend>
-          <label class="check"><input type="checkbox" id="optLoop"><span><b data-str="optLoop"></b><small data-str="optLoopHint"></small></span></label>
-          <label class="check"><input type="checkbox" id="optRumble"><span><b data-str="optRumble"></b><small data-str="optRumbleHint"></small></span></label>
+          <label class="check"><input type="checkbox" id="optLoop"><span><b data-str="optLoop"></b></span></label>
+          <label class="check"><input type="checkbox" id="optRumble"><span><b data-str="optRumble"></b></span></label>
           <label class="check" id="optMonoRow"><input type="checkbox" id="optMono"><span><b data-str="optMono"></b><small id="optMonoHint"></small></span></label>
         </fieldset>
         <div class="sec"><button class="btn ghost danger" type="button" id="removeBtn"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span data-str="remove"></span><kbd aria-hidden="true">Delete</kbd></button></div>
@@ -241,6 +241,7 @@
         <button class="btn ghost" type="button" id="layDup" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg><span class="lbl" data-str="layDup"></span><kbd aria-hidden="true">D</kbd></button>
         <button class="btn ghost danger" type="button" id="layDel" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg><span class="lbl" data-str="layDel"></span></button>
         <button class="btn ghost" type="button" id="layPlay" disabled><svg class="i f" viewBox="0 0 24 24" aria-hidden="true"><path class="ic-play" d="M7 4.5l13 7.5-13 7.5z"/><rect class="ic-stop" x="6" y="6" width="12" height="12" rx="2"/></svg><span id="layPlayL"></span></button>
+        <button class="btn" type="button" id="layMp3" data-str="layMp3" disabled></button>
         <button class="btn primary" type="button" id="layDownload" data-str="layDownload" disabled></button>
       </span>
     </div>
@@ -264,6 +265,7 @@
 <div class="menu" id="exportMenu" popover aria-labelledby="exportTitle">
   <h2 id="exportTitle" data-str="exportTitle"></h2>
   <label class="check"><input type="checkbox" id="optGodot"><span><b data-str="optGodot"></b><small data-str="optGodotHint"></small></span></label>
+  <button class="btn" type="button" id="mp3Btn" data-str="mp3Btn"></button>
   <button class="btn" type="button" id="spriteBtn" data-str="spriteBtn"></button>
   <p class="menu-hint" data-str="spriteHint"></p>
   <div id="folderRow" hidden>
@@ -288,7 +290,7 @@
 </div>
 
 <footer class="foot">
-  <p><a href="https://github.com/wrongfloor-dev/chomp/releases/tag/v1.3.0" id="version">Chomp 1.3.0</a> · <span data-str="footFree"></span> <a href="https://github.com/wrongfloor-dev/chomp" data-str="footGithub"></a> · <a href="https://wrongfloor.itch.io/chomp">itch.io</a> · <a href="https://wrongfloor.studio" data-str="footBy"></a> · <a href="/privacy">Privacy</a></p>
+  <p><a href="https://github.com/wrongfloor-dev/chomp/releases/tag/v1.4.0" id="version">Chomp 1.4.0</a> · <span data-str="footFree"></span> <a href="https://github.com/wrongfloor-dev/chomp" data-str="footGithub"></a> · <a href="https://wrongfloor.itch.io/chomp">itch.io</a> · <a href="https://lame.sourceforge.io" data-str="footLame"></a> · <a href="https://wrongfloor.studio" data-str="footBy"></a> · <a href="/privacy">Privacy</a></p>
   <p><a href="https://babble.wrongfloor.studio/" data-str="footBabble"></a></p>
 </footer>
 

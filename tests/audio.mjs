@@ -213,5 +213,17 @@ check('names: unsafe characters out', C.baseName('a/b:c?.mp3') === 'abc', C.base
   check('layers: nothing to mix gives nothing', C.mixLayers([], sr, { kind: 'fx' }) === null);
 }
 
+// ---------- MP3 through LAME ----------
+{
+  const vm = require('node:vm'), fs = require('node:fs'), ctx = {}; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'site/src/vendor/lame.min.js'), 'utf8'), ctx);
+  const L = ctx.lamejs, tone = (n, r) => Float32Array.from({ length: n }, (_, i) => 0.5 * Math.sin(2 * Math.PI * 440 * i / r));
+  const frames = b => { let n = 0; for (let i = 0; i + 1 < b.length; i++) if (b[i] === 0xff && (b[i + 1] & 0xe0) === 0xe0) n++; return n };
+  const m = C.encodeMp3([tone(48000, 48000)], 48000, L);
+  check('mp3: mono 48 kHz gives MP3 frames', m[0] === 0xff && (m[1] & 0xe0) === 0xe0 && m.length > 10000 && m.length < 30000, m.length);
+  const s = C.encodeMp3([tone(96000, 96000), tone(96000, 96000)], 96000, L);
+  check('mp3: stereo 96 kHz is resampled and encoded', s[0] === 0xff && frames(s) > 30, s.length);
+}
+
 console.log(problems ? `\n${problems} failed` : '\nall audio tests passed');
 process.exit(problems ? 1 : 0);

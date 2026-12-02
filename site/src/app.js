@@ -482,6 +482,12 @@
     a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
+  // LAME, loaded once, the first time someone saves an MP3
+  let lameP = null;
+  function lame() {
+    if (!lameP) lameP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'src/vendor/lame.min.js'; s.onload = () => window.lamejs ? res(window.lamejs) : rej(); s.onerror = () => { lameP = null; rej() }; document.head.append(s) });
+    return lameP;
+  }
   // the download counter: one line such as "zip fx 6" to our own /count. No file, no name, nothing about you.
   function count(how, n) { try { navigator.sendBeacon('/count', how + ' ' + kind + ' ' + n) } catch (e) { /* counting never blocks a download */ } }
   // every file a download or a folder gets: the WAVs, a Godot set per file (when chosen), lines.csv (when named from a script)
@@ -545,6 +551,20 @@
     btn.textContent = label; btn.disabled = false;
   }
   for (const id of ['download', 'sDownload']) $(id).addEventListener('click', e => download(e.currentTarget));
+  // every sound as an MP3: one as name.mp3, more in a zip
+  $('mp3Btn').addEventListener('click', async () => {
+    $('exportMenu').hidePopover();
+    if (!S || !S.clips.length) return;
+    stop();
+    let L; try { L = await lame() } catch (e) { note(t('errMp3'), true); return }
+    try {
+      const list = S.clips, auto = autoNames(), names = C.uniqueNames(list.map(c => auto.get(c) + '.mp3'));
+      const files = list.map((c, i) => ({ name: names[i], data: C.encodeMp3(pieceOf(c).chs, c.f.sr, L) }));
+      if (files.length === 1) { save(files[0].data, files[0].name, 'audio/mpeg'); note(t('downloaded', { file: files[0].name })) }
+      else { const name = (S.multi ? 'chomp-sounds' : S.base) + '-mp3.zip'; save(C.makeZip(files), name, 'application/zip'); note(t('downloadedZip', { file: name, n: files.length })) }
+      count('mp3', files.length);
+    } catch (e) { note(t('errMemory', { name: S.base }), true) }
+  });
 
   // ---------- the Studio (studio.js) gets what both screens share ----------
   const Studio = window.ChompStudio({
@@ -559,6 +579,7 @@
     toggleTracks: () => Layers.toggle(),
   });
   Layers = window.ChompLayers({
+    lame,
     get kind() { return kind },
     get lufs() { return customLufs },
     get S() { return S },

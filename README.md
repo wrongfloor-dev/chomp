@@ -29,6 +29,7 @@ You recorded ten footsteps in one take. Now you need ten files, without the sile
 - 🏷️ **Points things out**: a sound that clips, a tail that is cut off, a sound recorded much quieter or much longer than the rest, and the cleanest of several takes
 - 🎙️ **Mono when it can**: a stereo file whose left and right are the same is saved as mono
 - 💾 **Download**: one sound as `name.wav`, more as `name.zip` with `name_01.wav`, `name_02.wav` …
+- 📱 **MP3**: in the ⋯ menu, and next to the tracks
 - 🧠 **Remembers**: open the same file again and your cuts, names and options are back. Stored in your browser only
 
 <p align="center"><img src="docs/art/chomp.svg" alt="One take of five footsteps: the silence between them is shaded grey (bitten off), the footsteps green (kept). Below, five cards footsteps_01.wav to footsteps_05.wav, each at −20.0 LUFS." width="100%"></p>
@@ -97,7 +98,7 @@ Sample peaks stay at or below −1 dBFS, so a sharp, punchy sound may end up bel
 
 ## 🛠️ Repository
 
-- `site/`: the tool as published on chomp.wrongfloor.studio. Plain HTML, CSS and JavaScript, no build step, no dependencies
+- `site/`: the tool as published on chomp.wrongfloor.studio. Plain HTML, CSS and JavaScript, no build step, nothing to install
   - `site/src/core.js`: the audio work (find the sounds, split, fades, loudness, loops, WAV, zip). No DOM, so it runs in Node too
   - `site/src/app.js`: Chomp Trim and what both screens share (loading, playback, saving)
   - `site/src/studio.js`: Chomp Studio (timeline, panel, editing, keys, script names, recording)
@@ -112,6 +113,6 @@ Deploy: Cloudflare Workers with static assets (`wrangler.jsonc` publishes `./sit
 
 ## 📜 License
 
-Code: **MIT**, see [`LICENSE`](LICENSE). The fonts (Figtree, Bagel Fat One) are under the SIL Open Font License 1.1, see `site/fonts/`. Sounds you process with Chomp stay **yours to use, also commercially**. No credit needed, but a mention is always welcome 💛
+Code: **MIT**, see [`LICENSE`](LICENSE). The fonts (Figtree, Bagel Fat One) are under the SIL Open Font License 1.1, see `site/fonts/`. MP3s are made with [LAME](https://lame.sourceforge.io) through [lamejs](https://github.com/zhuker/lamejs) (LGPL 3.0), unchanged in `site/src/vendor/` and only loaded when you download an MP3. Sounds you process with Chomp stay **yours to use, also commercially**. No credit needed, but a mention is always welcome 💛
 
 <p align="center">Made with 🦷 by <a href="https://wrongfloor.studio"><b>Wrong Floor</b></a> · also by us: <a href="https://babble.wrongfloor.studio/"><b>Babble Engine</b></a>, gibberish voices for your game characters</p>

@@ -35,7 +35,6 @@ window.ChompStudio = function (A) {
     $('optMonoHint').textContent = c.f.monoSame ? t('optMonoSame') : t('optMonoDiff');
     $('fadeIn').disabled = $('fadeOut').disabled = c.loop;
   }
-  $('optRumble').closest('label').querySelector('small').textContent = t('optRumbleHint', { hz: C.RUMBLE_HZ });
   for (const [id, k] of [['optLoop', 'loop'], ['optRumble', 'rumble']]) $(id).addEventListener('change', e => { pushHist(); stop(); A.S.sel[k] = e.target.checked; render() });
   $('optMono').addEventListener('change', e => { pushHist(); stop(); A.S.sel.f.monoOut = e.target.checked; render() });
   kindUi();
@@ -250,7 +249,7 @@ window.ChompStudio = function (A) {
     return inside ? { ...res, kind: 'body', clip: inside } : { ...res, kind: 'empty' };
   }
   const CURSOR = { playhead: 'col-resize', ruler: 'text', fadeIn: 'ew-resize', fadeOut: 'ew-resize', start: 'ew-resize', end: 'ew-resize', body: 'grab', empty: 'crosshair' };
-  $('tl').addEventListener('pointermove', e => { if (A.S && !e.buttons) $('tl').style.cursor = CURSOR[hit(e).kind] });
+  $('tl').addEventListener('pointermove', e => { if (A.S && !e.buttons) { const k = hit(e).kind; $('tl').style.cursor = k === 'ruler' && zoomed() ? 'grab' : CURSOR[k] } });
   $('tl').addEventListener('pointerdown', e => {
     if (!A.S || e.button !== 0) return;
     const cv = $('tl'), h = hit(e), x0 = e.clientX, f = curFile();
@@ -258,11 +257,15 @@ window.ChompStudio = function (A) {
     let moved = false, made = null;
     const grab = h.clip ? h.s - h.clip.start : 0;
     const sAt = ev => h.toS(ev.clientX - cv.getBoundingClientRect().left);
+    // within 8 pixels of the playhead, an edge lands on it
+    const pxS = (A.S.view[1] - A.S.view[0]) / cv.getBoundingClientRect().width, near = s => Math.abs(s - playPos()) < 8 * pxS;
+    const pan = h.kind === 'ruler' && zoomed() ? A.S.view.slice() : null;
     if (h.clip && h.clip !== A.S.sel) { stop(); A.S.sel = h.clip; render() }
     const mv = ev => {
       if (!moved && Math.abs(ev.clientX - x0) < 4) return;
       moved = true; const s = Math.max(0, Math.min(f.len, sAt(ev)));
-      if (h.kind === 'start' || h.kind === 'end') { beginEdit(); stop(); setEdge(h.clip, h.kind, s) }
+      if (pan) { cv.style.cursor = 'grabbing'; const d = (x0 - ev.clientX) * pxS; setView(pan[0] + d, pan[1] + d); return }
+      if (h.kind === 'start' || h.kind === 'end') { beginEdit(); stop(); setEdge(h.clip, h.kind, near(s) ? Math.round(playPos()) : s) }
       else if (h.kind === 'fadeIn' || h.kind === 'fadeOut') {
         beginEdit(); stop(); const c = h.clip, half = (c.end - c.start) / 2 / f.sr * 1000;
         const ms = h.kind === 'fadeIn' ? (s - c.start) / f.sr * 1000 : (c.end - s) / f.sr * 1000;
@@ -277,7 +280,8 @@ window.ChompStudio = function (A) {
       } else if (h.kind === 'body') {
         beginEdit(); stop(); const c = h.clip, n = c.end - c.start, list = fileClips(), i = list.indexOf(c);
         const lo = i > 0 ? list[i - 1].end : 0, hi = i < list.length - 1 ? list[i + 1].start : f.len;
-        const a = Math.round(Math.max(lo, Math.min(hi - n, s - grab)));
+        let a0 = s - grab; const p = playPos(); if (near(a0)) a0 = p; else if (near(a0 + n)) a0 = p - n;
+        const a = Math.round(Math.max(lo, Math.min(hi - n, a0)));
         c.start = a; c.end = a + n;
       } else { stop(); A.S.play = s }   // the ruler or the playhead line: move the playhead
       renderInsp(); draw();

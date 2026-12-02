@@ -196,6 +196,19 @@
     return levelTo(out, sr, opt);
   }
 
+  // MP3 at 128 kbit/s through LAME (lame: the loaded lamejs). LAME takes 8 to 48 kHz: other rates are resampled first.
+  const MP3_RATES = [8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000];
+  function encodeMp3(chs, sr, lame) {
+    const to = MP3_RATES.includes(sr) ? sr : sr > 48000 ? (sr % 44100 === 0 ? 44100 : 48000) : MP3_RATES.find(r => r >= sr);
+    const pcm = chs.slice(0, 2).map(c => { const x = resample(c, sr, to), o = new Int16Array(x.length); for (let i = 0; i < x.length; i++) { const v = Math.max(-1, Math.min(1, x[i])); o[i] = v < 0 ? v * 32768 : v * 32767 } return o });
+    const enc = new lame.Mp3Encoder(pcm.length, to, 128), parts = [], n = pcm[0].length;
+    for (let i = 0; i < n; i += 1152) { const b = enc.encodeBuffer(...pcm.map(p => p.subarray(i, i + 1152))); if (b.length) parts.push(b) }
+    parts.push(enc.flush());
+    const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let a = 0;
+    for (const p of parts) { out.set(new Uint8Array(p.buffer, p.byteOffset, p.length), a); a += p.length }
+    return out;
+  }
+
   // ---------- files ----------
   // 16-bit PCM WAV, interleaved, any number of channels (from Babble Engine; no rescaling: makePiece keeps the peak below -1 dBFS)
   // opt.loop: write loop points over the whole sound (a smpl chunk after the data; Godot and samplers read it)
@@ -372,7 +385,7 @@
   const api = {
     HOP_MS, GAP_MS, MIN_MS, PRE_MS, POST_MS, FADE_IN_MS, FADE_OUT_MS, KINDS, DEFAULT_KIND, CUSTOM, clampLufs, PEAK, MAX_SECONDS,
     LOOP_XF_MS, RUMBLE_HZ, MONO_DB, CLIP_AT, CUTOFF_DB, QUIETER_LU, LONGER_X,
-    mixMono, envOf, findPieces, loudness, maxMomentary, levelOf, peakOf, makePiece, encodeWav, readWav, makeZip, readZip, crc32, baseName, pieceName, uniqueNames,
+    mixMono, envOf, findPieces, loudness, maxMomentary, levelOf, peakOf, makePiece, encodeWav, encodeMp3, readWav, makeZip, readZip, crc32, baseName, pieceName, uniqueNames,
     highPass, sameChannels, loopCrossfade, levelTo, resample, mixLayers, soundStats, setLabels, makeSprite, godotSet, lineName,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
